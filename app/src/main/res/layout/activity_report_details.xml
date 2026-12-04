@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/fixora_screen"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="@dimen/fixora_screen_padding">
+
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.Fixora.Card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <TextView
+                    android:id="@+id/txtDetailTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:accessibilityHeading="true"
+                    android:text="@string/fixora_report"
+                    android:textAppearance="@style/TextAppearance.Fixora.Title" />
+
+                <TextView
+                    android:id="@+id/txtDetailStatus"
+                    style="@style/FixoraStatusBadge"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/fixora_pending_label" />
+
+                <TextView
+                    android:id="@+id/txtDetailAuthor"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:textAppearance="@style/TextAppearance.Fixora.Metadata" />
+
+                <TextView
+                    android:id="@+id/txtDetailLocation"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:textAppearance="@style/TextAppearance.Fixora.Metadata" />
+
+                <TextView
+                    android:id="@+id/txtDetailObservedAt"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:textAppearance="@style/TextAppearance.Fixora.Metadata" />
+
+                <TextView
+                    android:id="@+id/txtDetailDescription"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:textAppearance="@style/TextAppearance.Fixora.Body" />
+
+                <ImageView
+                    android:id="@+id/imgDetailPhoto"
+                    style="@style/FixoraReportPhoto"
+                    android:layout_width="match_parent"
+                    android:layout_height="220dp"
+                    android:layout_marginTop="16dp"
+                    android:contentDescription="@string/fixora_report_photo"
+                    android:visibility="gone" />
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:background="@drawable/reddit_pill_bg"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <Button
+                        android:id="@+id/btnPositive"
+                        style="@style/Widget.Fixora.Button.Text"
+                        android:layout_width="@dimen/fixora_touch_target"
+                        android:layout_height="wrap_content"
+                        android:contentDescription="@string/fixora_upvote"
+                        android:padding="0dp"
+                        android:text="@string/fixora_upvote_symbol"
+                        android:textSize="22sp" />
+
+                    <TextView
+                        android:id="@+id/txtDetailVotes"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:gravity="center"
+                        android:minWidth="24dp"
+                        android:paddingHorizontal="4dp"
+                        android:text="@string/fixora_vote_zero"
+                        android:textAppearance="@style/TextAppearance.Fixora.Body"
+                        android:textColor="@color/fixora_on_primary_container"
+                        android:textStyle="bold" />
+
+                    <Button
+                        android:id="@+id/btnNegative"
+                        style="@style/Widget.Fixora.Button.Text"
+                        android:layout_width="@dimen/fixora_touch_target"
+                        android:layout_height="wrap_content"
+                        android:contentDescription="@string/fixora_downvote"
+                        android:padding="0dp"
+                        android:text="@string/fixora_downvote_symbol"
+                        android:textSize="22sp" />
+                </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:accessibilityHeading="true"
+            android:text="@string/fixora_comments"
+            android:textAppearance="@style/TextAppearance.Fixora.Section" />
+
+        <TextView
+            android:id="@+id/txtComments"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/report_item_background"
+            android:padding="16dp"
+            android:text="@string/fixora_comments_empty"
+            android:textAppearance="@style/TextAppearance.Fixora.Body" />
+
+        <com.google.android.material.textfield.TextInputLayout
+            style="@style/Widget.Fixora.Input"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:hint="@string/fixora_write_comment">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/editComment"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="textCapSentences|textMultiLine" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <Button
+            android:id="@+id/btnComment"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end"
+            android:layout_marginTop="8dp"
+            android:text="@string/fixora_send_comment" />
+    </LinearLayout>
+</ScrollView>

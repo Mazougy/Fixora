@@ -1,0 +1,13 @@
+*.iml
+.gradle
+/local.properties
+/.idea/
+/app/google-services.json
+/Fixora.rar
+/resources/
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+local.properties

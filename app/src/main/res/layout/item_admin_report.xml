@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/Widget.Fixora.Card"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="12dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            android:id="@+id/txtAdminReportTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:accessibilityHeading="true"
+            android:textAppearance="@style/TextAppearance.Fixora.Section" />
+
+        <TextView
+            android:id="@+id/txtAdminReportStatus"
+            style="@style/FixoraStatusBadge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/fixora_pending_label" />
+
+        <TextView
+            android:id="@+id/txtAdminReportLocation"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:textAppearance="@style/TextAppearance.Fixora.Metadata" />
+
+        <Button
+            android:id="@+id/btnAdminDetails"
+            style="@style/Widget.Fixora.Button.Outlined"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="@string/fixora_report_open" />
+
+        <EditText
+            android:id="@+id/editTechnicianId"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_fixora_edit_text"
+            android:hint="@string/fixora_technician_id"
+            android:importantForAutofill="no"
+            android:inputType="text|textNoSuggestions"
+            android:minHeight="@dimen/fixora_touch_target"
+            android:padding="12dp"
+            android:textAppearance="@style/TextAppearance.Fixora.Body"
+            android:textColorHint="@color/fixora_text_secondary" />
+
+        <Button
+            android:id="@+id/btnAssignTechnician"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/fixora_assign_technician" />
+
+        <Button
+            android:id="@+id/btnConfirmResolution"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/fixora_confirm_resolution" />
+
+        <Button
+            android:id="@+id/btnRejectReport"
+            style="@style/Widget.Fixora.Button.Text"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="@string/fixora_reject_report"
+            android:textColor="@color/fixora_error" />
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

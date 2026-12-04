@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="fixora_white">#FFFFFF</color>
+    <color name="fixora_blue">#1D4ED8</color>
+    <color name="fixora_on_blue">@color/fixora_white</color>
+    <color name="fixora_primary_container">#E8F0FF</color>
+    <color name="fixora_on_primary_container">#1E40AF</color>
+    <color name="fixora_screen">#F4F7FC</color>
+    <color name="fixora_surface">@color/fixora_white</color>
+    <color name="fixora_text">#14233C</color>
+    <color name="fixora_text_secondary">#475569</color>
+    <color name="fixora_outline">#64748B</color>
+    <color name="fixora_border">#D6E0EF</color>
+    <color name="fixora_error">#B42318</color>
+    <color name="fixora_on_error">@color/fixora_white</color>
+
+    <color name="fixora_indigo">@color/fixora_blue</color>
+    <color name="fixora_light_blue">@color/fixora_primary_container</color>
+
+    <color name="fixora_status_pending">#8B4D09</color>
+    <color name="fixora_status_in_progress">#1D4ED8</color>
+    <color name="fixora_status_resolved">#166534</color>
+    <color name="fixora_status_text">@color/fixora_white</color>
+</resources>

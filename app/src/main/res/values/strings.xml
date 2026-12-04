@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Fixora</string>
+    <string name="fixora_campus_subtitle">Maintenance de la Faculté des sciences de Monastir</string>
+    <string name="fixora_email">Adresse e-mail</string>
+    <string name="fixora_email_help">Utilisez votre adresse @fsm.u-monastir.tn.</string>
+    <string name="fixora_password">Mot de passe</string>
+    <string name="fixora_sign_in">Se connecter</string>
+    <string name="fixora_create_account">Créer un compte</string>
+    <string name="fixora_register_submit">Créer mon compte</string>
+    <string name="fixora_full_name">Nom et prénom</string>
+    <string name="fixora_password_help">6 caractères minimum</string>
+    <string name="fixora_institutional_id">Numéro d’inscription</string>
+    <string name="fixora_institutional_id_help">8 chiffres</string>
+    <string name="fixora_role">Profil</string>
+
+    <string name="fixora_welcome">Bienvenue</string>
+    <string name="fixora_account_menu">Menu du compte</string>
+    <string name="fixora_new_report">Nouveau signalement</string>
+    <string name="fixora_report_feed">Signalements</string>
+    <string name="fixora_reports_empty">Aucun signalement pour le moment.</string>
+    <string name="fixora_profile_title">Mon profil</string>
+    <string name="fixora_my_reports">Mes signalements</string>
+    <string name="fixora_my_reports_empty">Vous n’avez publié aucun signalement.</string>
+    <string name="fixora_sign_out">Se déconnecter</string>
+
+    <string name="fixora_report_title_input">Titre du problème</string>
+    <string name="fixora_report_description">Description du problème</string>
+    <string name="fixora_report_location">Lieu</string>
+    <string name="fixora_report_location_help">Bâtiment, salle ou zone</string>
+    <string name="fixora_report_observed_at">Date et heure du constat</string>
+    <string name="fixora_photo_preview">Aperçu de la photo du problème</string>
+    <string name="fixora_choose_photo">Choisir une photo (obligatoire)</string>
+    <string name="fixora_publish_report">Publier le signalement</string>
+    <string name="fixora_report">Signalement</string>
+    <string name="fixora_report_photo">Photo du signalement</string>
+    <string name="fixora_pending_label">À traiter</string>
+    <string name="fixora_upvote_symbol">↑</string>
+    <string name="fixora_downvote_symbol">↓</string>
+    <string name="fixora_upvote">Voter pour</string>
+    <string name="fixora_downvote">Voter contre</string>
+    <string name="fixora_vote_zero">0</string>
+    <string name="fixora_comments">Commentaires</string>
+    <string name="fixora_comments_empty">Aucun commentaire pour le moment.</string>
+    <string name="fixora_write_comment">Écrire un commentaire</string>
+    <string name="fixora_send_comment">Envoyer</string>
+
+    <string name="fixora_admin_title">Espace administrateur</string>
+    <string name="fixora_admin_users">Profils à vérifier</string>
+    <string name="fixora_admin_reports">Signalements à traiter ou à confirmer</string>
+    <string name="fixora_verify_user">Vérifier ce profil</string>
+    <string name="fixora_report_open">Voir le signalement</string>
+    <string name="fixora_technician_id">Identifiant du technicien</string>
+    <string name="fixora_assign_technician">Affecter au technicien</string>
+    <string name="fixora_reject_report">Rejeter le signalement</string>
+    <string name="fixora_confirm_resolution">Confirmer la résolution</string>
+    <string name="fixora_technician_title">Mes interventions</string>
+    <string name="fixora_finish_intervention">Terminer l’intervention</string>
+</resources>

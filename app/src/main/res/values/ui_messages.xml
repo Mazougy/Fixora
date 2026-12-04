@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_error_generic">Une erreur est survenue. Veuillez réessayer.</string>
+    <string name="ui_email_domain_error">Saisissez une adresse valide se terminant par @fsm.u-monastir.tn.</string>
+    <string name="ui_enter_password">Saisissez votre mot de passe.</string>
+    <string name="ui_invalid_credentials">Adresse e-mail ou mot de passe incorrect.</string>
+    <string name="ui_register_name_error">Saisissez votre nom et prénom (au moins 10 caractères).</string>
+    <string name="ui_register_password_error">Le mot de passe doit contenir au moins 6 caractères.</string>
+    <string name="ui_register_id_error">Le numéro d’inscription doit contenir exactement 8 chiffres.</string>
+    <string name="ui_register_success">Compte créé. Vous pouvez maintenant vous connecter.</string>
+
+    <string name="ui_role_student">Étudiant</string>
+    <string name="ui_role_teacher">Enseignant</string>
+    <string name="ui_role_admin">Administrateur</string>
+    <string name="ui_role_technician">Technicien</string>
+    <string name="ui_role_unknown">Non renseigné</string>
+
+    <string name="ui_welcome">Bienvenue, %1$s</string>
+    <string name="ui_settings_menu">Paramètres</string>
+    <string name="ui_settings_message">Paramètres Fixora v1.0</string>
+    <string name="ui_logout_menu">Déconnexion</string>
+    <string name="ui_profile_name">Nom : %1$s</string>
+    <string name="ui_profile_email">E-mail : %1$s</string>
+    <string name="ui_profile_role">Rôle : %1$s</string>
+    <string name="ui_reports_load_error">Impossible de charger les signalements.</string>
+
+    <string name="ui_title_required">Saisissez le titre du signalement.</string>
+    <string name="ui_description_required">Décrivez le problème constaté.</string>
+    <string name="ui_location_required">Indiquez le lieu du problème.</string>
+    <string name="ui_observed_at_required">Indiquez la date et l’heure du constat.</string>
+    <string name="ui_photo_required">Choisissez une photo du problème.</string>
+    <string name="ui_photo_unreadable">Impossible de lire la photo sélectionnée.</string>
+    <string name="ui_report_sending">Enregistrement du signalement…</string>
+    <string name="ui_report_saved">Signalement enregistré.</string>
+    <string name="ui_report_not_allowed">Seuls les étudiants et les enseignants peuvent publier un signalement.</string>
+    <string name="ui_profile_not_verified">Votre profil doit être vérifié par l’administration avant de publier.</string>
+    <string name="ui_report_not_found">Ce signalement est introuvable.</string>
+    <string name="ui_report_location">Lieu : %1$s</string>
+    <string name="ui_report_observed_at">Constaté le : %1$s</string>
+    <string name="ui_report_author">Par %1$s</string>
+    <string name="ui_author_unknown">Utilisateur</string>
+
+    <string name="ui_status_pending">En validation</string>
+    <string name="ui_status_in_progress">En cours</string>
+    <string name="ui_status_to_confirm">À confirmer</string>
+    <string name="ui_status_resolved">Résolu</string>
+    <string name="ui_status_rejected">Rejeté</string>
+    <string name="ui_status_unknown">Statut inconnu</string>
+
+    <string name="ui_comment_required">Écrivez un commentaire avant de l’envoyer.</string>
+    <string name="ui_comments_load_error">Impossible de charger les commentaires.</string>
+    <string name="ui_vote_saved">Vote enregistré.</string>
+</resources>

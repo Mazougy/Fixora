@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="fixora_screen_padding">16dp</dimen>
+    <dimen name="fixora_form_padding">24dp</dimen>
+    <dimen name="fixora_form_max_width">520dp</dimen>
+    <dimen name="fixora_card_radius">16dp</dimen>
+    <dimen name="fixora_control_radius">12dp</dimen>
+    <dimen name="fixora_touch_target">48dp</dimen>
+</resources>

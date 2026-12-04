@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Base.Theme.Fixora" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/fixora_blue</item>
+        <item name="colorOnPrimary">@color/fixora_on_blue</item>
+        <item name="colorPrimaryContainer">@color/fixora_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/fixora_on_primary_container</item>
+        <item name="colorSecondary">@color/fixora_blue</item>
+        <item name="colorOnSecondary">@color/fixora_on_blue</item>
+        <item name="colorSecondaryContainer">@color/fixora_primary_container</item>
+        <item name="colorOnSecondaryContainer">@color/fixora_on_primary_container</item>
+        <item name="colorSurface">@color/fixora_surface</item>
+        <item name="colorOnSurface">@color/fixora_text</item>
+        <item name="colorSurfaceVariant">@color/fixora_primary_container</item>
+        <item name="colorOnSurfaceVariant">@color/fixora_text_secondary</item>
+        <item name="colorSurfaceContainerLow">@color/fixora_screen</item>
+        <item name="colorSurfaceContainerHigh">@color/fixora_surface</item>
+        <item name="colorSurfaceContainerHighest">@color/fixora_surface</item>
+        <item name="colorOutline">@color/fixora_outline</item>
+        <item name="colorOutlineVariant">@color/fixora_border</item>
+        <item name="colorError">@color/fixora_error</item>
+        <item name="colorOnError">@color/fixora_on_error</item>
+        <item name="colorAccent">@color/fixora_blue</item>
+        <item name="android:colorAccent">@color/fixora_blue</item>
+        <item name="android:colorBackground">@color/fixora_screen</item>
+        <item name="android:windowBackground">@color/fixora_screen</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="materialButtonStyle">@style/Widget.Fixora.Button</item>
+        <item name="materialButtonOutlinedStyle">@style/Widget.Fixora.Button.Outlined</item>
+    </style>
+
+    <style name="Theme.Fixora" parent="Base.Theme.Fixora">
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+</resources>

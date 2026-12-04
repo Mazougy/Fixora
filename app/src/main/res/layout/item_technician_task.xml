@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/Widget.Fixora.Card"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="12dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            android:id="@+id/txtTechnicianTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:accessibilityHeading="true"
+            android:textAppearance="@style/TextAppearance.Fixora.Section" />
+
+        <TextView
+            android:id="@+id/txtTechnicianStatus"
+            style="@style/FixoraStatusBadge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/fixora_pending_label" />
+
+        <TextView
+            android:id="@+id/txtTechnicianLocation"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:textAppearance="@style/TextAppearance.Fixora.Metadata" />
+
+        <TextView
+            android:id="@+id/txtTechnicianDescription"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:textAppearance="@style/TextAppearance.Fixora.Body" />
+
+        <ImageView
+            android:id="@+id/imgTechnicianPhoto"
+            style="@style/FixoraReportPhoto"
+            android:layout_width="match_parent"
+            android:layout_height="180dp"
+            android:layout_marginTop="12dp"
+            android:contentDescription="@string/fixora_report_photo"
+            android:visibility="gone" />
+
+        <Button
+            android:id="@+id/btnTechnicianDetails"
+            style="@style/Widget.Fixora.Button.Outlined"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="@string/fixora_report_open" />
+
+        <Button
+            android:id="@+id/btnFinishIntervention"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/fixora_finish_intervention" />
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

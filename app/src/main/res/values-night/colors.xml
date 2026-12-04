@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="fixora_blue">#A8C7FF</color>
+    <color name="fixora_on_blue">#0B2153</color>
+    <color name="fixora_primary_container">#213456</color>
+    <color name="fixora_on_primary_container">#D5E4FF</color>
+    <color name="fixora_screen">#0F172A</color>
+    <color name="fixora_surface">#17243A</color>
+    <color name="fixora_text">#F1F5F9</color>
+    <color name="fixora_text_secondary">#B6C4DA</color>
+    <color name="fixora_outline">#8999B3</color>
+    <color name="fixora_border">#334461</color>
+    <color name="fixora_error">#FFB4AB</color>
+    <color name="fixora_on_error">#690005</color>
+</resources>

@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/fixora_screen"
+    android:orientation="vertical"
+    android:padding="@dimen/fixora_screen_padding">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:baselineAligned="false"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/txtWelcome"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="12dp"
+            android:layout_weight="1"
+            android:accessibilityHeading="true"
+            android:text="@string/fixora_welcome"
+            android:textAppearance="@style/TextAppearance.Fixora.Title" />
+
+        <ImageButton
+            android:id="@+id/btnProfileMenu"
+            android:layout_width="@dimen/fixora_touch_target"
+            android:layout_height="@dimen/fixora_touch_target"
+            android:background="@drawable/reddit_pill_bg"
+            android:contentDescription="@string/fixora_account_menu"
+            android:foreground="?attr/selectableItemBackground"
+            android:padding="12dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_account" />
+    </LinearLayout>
+
+    <Button
+        android:id="@+id/btnCreateReport"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:text="@string/fixora_new_report"
+        app:icon="@drawable/ic_add_report"
+        app:iconGravity="textStart" />
+
+    <Button
+        android:id="@+id/btnAdmin"
+        style="@style/Widget.Fixora.Button.Outlined"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="@string/fixora_admin_title"
+        android:visibility="gone" />
+
+    <Button
+        android:id="@+id/btnTechnician"
+        style="@style/Widget.Fixora.Button.Outlined"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="@string/fixora_technician_title"
+        android:visibility="gone" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"
+        android:layout_marginBottom="12dp"
+        android:accessibilityHeading="true"
+        android:text="@string/fixora_report_feed"
+        android:textAppearance="@style/TextAppearance.Fixora.Section" />
+
+    <TextView
+        android:id="@+id/txtReportsEmpty"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:accessibilityLiveRegion="polite"
+        android:background="@drawable/report_item_background"
+        android:padding="16dp"
+        android:text="@string/fixora_reports_empty"
+        android:textAppearance="@style/TextAppearance.Fixora.Metadata"
+        android:visibility="gone" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/recyclerReports"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+</LinearLayout>

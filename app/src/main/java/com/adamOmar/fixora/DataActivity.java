@@ -23,6 +23,7 @@ import java.util.function.Consumer;
 
 public abstract class DataActivity extends AppCompatActivity {
     protected static final String EXTRA_REPORT_ID = "reportId";
+    protected static final String EXTRA_SCROLL_TO_COMMENTS = "scrollToComments";
     private static final ExecutorService DATA_EXECUTOR = Executors.newSingleThreadExecutor();
 
     @Override
@@ -102,6 +103,12 @@ public abstract class DataActivity extends AppCompatActivity {
     }
 
     protected void openReport(String reportId) {
-        startActivity(new Intent(this, ReportDetailsActivity.class).putExtra(EXTRA_REPORT_ID, reportId));
+        openReport(reportId, false);
+    }
+
+    protected void openReport(String reportId, boolean scrollToComments) {
+        startActivity(new Intent(this, ReportDetailsActivity.class)
+                .putExtra(EXTRA_REPORT_ID, reportId)
+                .putExtra(EXTRA_SCROLL_TO_COMMENTS, scrollToComments));
     }
 }

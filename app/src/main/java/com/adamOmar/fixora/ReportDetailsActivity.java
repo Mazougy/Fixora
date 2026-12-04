@@ -2,6 +2,7 @@ package com.adamOmar.fixora;
 
 import android.os.Bundle;
 import android.view.View;
+import android.view.ViewTreeObserver;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageButton;
@@ -21,8 +22,10 @@ public class ReportDetailsActivity extends DataActivity {
     private String reportId;
     private User currentUser;
     private boolean reportLoaded;
+    private boolean commentsLoaded;
     private boolean voting;
     private boolean postingComment;
+    private boolean scrollToCommentsRequested;
 
     private TextView txtAuthor;
     private TextView txtTitle;
@@ -33,6 +36,7 @@ public class ReportDetailsActivity extends DataActivity {
     private TextView txtVotes;
     private TextView commentsHeading;
     private TextView txtComments;
+    private ScrollView detailScroll;
     private View reportActions;
     private ImageView imgPhoto;
     private EditText editComment;
@@ -46,6 +50,8 @@ public class ReportDetailsActivity extends DataActivity {
         setContentView(R.layout.activity_report_details);
 
         reportId = getIntent().getStringExtra(EXTRA_REPORT_ID);
+        scrollToCommentsRequested = savedInstanceState == null
+                && getIntent().getBooleanExtra(EXTRA_SCROLL_TO_COMMENTS, false);
         if (reportId == null || reportId.trim().isEmpty()) {
             message(R.string.ui_report_not_found);
             finish();
@@ -61,6 +67,7 @@ public class ReportDetailsActivity extends DataActivity {
         txtVotes = findViewById(R.id.txtDetailVotes);
         commentsHeading = findViewById(R.id.txtReportCommentsHeading);
         txtComments = findViewById(R.id.txtComments);
+        detailScroll = findViewById(R.id.reportDetailScroll);
         reportActions = findViewById(R.id.reportDetailActions);
         imgPhoto = findViewById(R.id.imgDetailPhoto);
         editComment = findViewById(R.id.editComment);
@@ -68,7 +75,6 @@ public class ReportDetailsActivity extends DataActivity {
         btnNegative = findViewById(R.id.btnNegative);
         btnComment = findViewById(R.id.btnComment);
 
-        ScrollView detailScroll = findViewById(R.id.reportDetailScroll);
         findViewById(R.id.btnDetailComments).setOnClickListener(view ->
                 detailScroll.smoothScrollTo(0, commentsHeading.getTop()));
         btnPositive.setOnClickListener(view -> castVote(1));
@@ -120,20 +126,25 @@ public class ReportDetailsActivity extends DataActivity {
         reportLoaded = true;
         reportActions.setVisibility(View.VISIBLE);
         updateActions();
+        scrollToCommentsWhenReady();
     }
 
     private void loadComments() {
         runData(() -> reports().getComments(reportId), this::showComments, error -> {
             commentsHeading.setText(R.string.fixora_comments);
             txtComments.setText(R.string.ui_comments_load_error);
+            commentsLoaded = true;
+            scrollToCommentsWhenReady();
             showError(error);
         });
     }
 
     private void showComments(List<Comment> comments) {
+        commentsLoaded = true;
         commentsHeading.setText(getString(R.string.fixora_report_action_comments_total, comments.size()));
         if (comments.isEmpty()) {
             txtComments.setText(R.string.fixora_comments_empty);
+            scrollToCommentsWhenReady();
             return;
         }
 
@@ -144,6 +155,22 @@ public class ReportDetailsActivity extends DataActivity {
             text.append(getString(R.string.ui_report_author, author)).append('\n').append(comment.text);
         }
         txtComments.setText(text.toString());
+        scrollToCommentsWhenReady();
+    }
+
+    private void scrollToCommentsWhenReady() {
+        if (!scrollToCommentsRequested || !reportLoaded || !commentsLoaded) return;
+        scrollToCommentsRequested = false;
+        detailScroll.getViewTreeObserver().addOnGlobalLayoutListener(
+                new ViewTreeObserver.OnGlobalLayoutListener() {
+                    @Override
+                    public void onGlobalLayout() {
+                        detailScroll.getViewTreeObserver().removeOnGlobalLayoutListener(this);
+                        detailScroll.smoothScrollTo(0, commentsHeading.getTop());
+                        commentsHeading.announceForAccessibility(getString(R.string.fixora_comments));
+                    }
+                });
+        detailScroll.requestLayout();
     }
 
     private void addComment() {

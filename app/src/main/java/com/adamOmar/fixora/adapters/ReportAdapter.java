@@ -26,23 +26,34 @@ public class ReportAdapter extends RecyclerView.Adapter<ReportAdapter.ReportView
         void onClick(Report report);
     }
 
+    public interface OnCommentsClick {
+        void onClick(Report report);
+    }
+
     public interface OnVoteClick {
         void onVote(Report report, int value);
     }
 
     private List<Report> reports;
     private final OnReportClick listener;
+    private final OnCommentsClick commentsListener;
     private final OnVoteClick voteListener;
     private boolean votingEnabled = true;
     private boolean voteInProgress;
 
     public ReportAdapter(List<Report> reports, OnReportClick listener) {
-        this(reports, listener, null);
+        this(reports, listener, report -> listener.onClick(report), null);
     }
 
     public ReportAdapter(List<Report> reports, OnReportClick listener, OnVoteClick voteListener) {
+        this(reports, listener, report -> listener.onClick(report), voteListener);
+    }
+
+    public ReportAdapter(List<Report> reports, OnReportClick listener,
+                         OnCommentsClick commentsListener, OnVoteClick voteListener) {
         this.reports = reports;
         this.listener = listener;
+        this.commentsListener = commentsListener;
         this.voteListener = voteListener;
     }
 
@@ -92,7 +103,7 @@ public class ReportAdapter extends RecyclerView.Adapter<ReportAdapter.ReportView
         ReportUi.displayPhoto(holder.imagePhoto, report.photoUrl);
 
         holder.itemView.setOnClickListener(v -> listener.onClick(report));
-        holder.commentsContainer.setOnClickListener(v -> listener.onClick(report));
+        holder.commentsContainer.setOnClickListener(v -> commentsListener.onClick(report));
 
         holder.btnUpvote.setVisibility(showVoteButtons ? View.VISIBLE : View.GONE);
         holder.btnDownvote.setVisibility(showVoteButtons ? View.VISIBLE : View.GONE);

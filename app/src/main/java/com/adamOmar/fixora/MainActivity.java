@@ -48,6 +48,7 @@ public class MainActivity extends DataActivity {
         RecyclerView recyclerReports = findViewById(R.id.recyclerReports);
 
         adapter = new ReportAdapter(Collections.emptyList(), report -> openReport(report.id),
+                report -> openReport(report.id, true),
                 (report, value) -> castVote(report.id, value));
         recyclerReports.setLayoutManager(new LinearLayoutManager(this));
         recyclerReports.setAdapter(adapter);

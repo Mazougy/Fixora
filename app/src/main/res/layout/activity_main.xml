@@ -24,7 +24,7 @@
             android:layout_weight="1"
             android:accessibilityHeading="true"
             android:text="@string/fixora_welcome"
-            android:textAppearance="@style/TextAppearance.Fixora.Title" />
+            android:textAppearance="@style/TextAppearance.Fixora.Section" />
 
         <ImageButton
             android:id="@+id/btnProfileMenu"

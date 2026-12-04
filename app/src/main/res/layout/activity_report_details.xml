@@ -57,14 +57,15 @@
                     android:text="@string/fixora_pending_label" />
 
                 <TextView
-                    android:id="@+id/txtDetailAuthor"
+                    android:id="@+id/txtDetailLocation"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
-                    android:textAppearance="@style/TextAppearance.Fixora.Metadata" />
+                    android:textAppearance="@style/TextAppearance.Fixora.Metadata"
+                    android:textColor="@color/fixora_text" />
 
                 <TextView
-                    android:id="@+id/txtDetailLocation"
+                    android:id="@+id/txtDetailAuthor"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"

@@ -30,15 +30,16 @@
             android:id="@+id/txtAdminReportLocation"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
+            android:layout_marginTop="8dp"
             android:textAppearance="@style/TextAppearance.Fixora.Metadata" />
 
         <Button
             android:id="@+id/btnAdminDetails"
             style="@style/Widget.Fixora.Button.Outlined"
-            android:layout_width="match_parent"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
+            android:layout_gravity="start"
             android:text="@string/fixora_report_open" />
 
         <EditText
@@ -72,8 +73,9 @@
         <Button
             android:id="@+id/btnRejectReport"
             style="@style/Widget.Fixora.Button.Text"
-            android:layout_width="match_parent"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_gravity="end"
             android:layout_marginTop="4dp"
             android:text="@string/fixora_reject_report"
             android:textColor="@color/fixora_error" />

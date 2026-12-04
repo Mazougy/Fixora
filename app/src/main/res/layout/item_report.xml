@@ -62,7 +62,8 @@
                 android:background="@drawable/bg_fixora_report_action_pill"
                 android:baselineAligned="false"
                 android:gravity="center_vertical"
-                android:orientation="horizontal">
+                android:orientation="horizontal"
+                android:padding="0dp">
 
                 <ImageButton
                     android:id="@+id/btnUpvote"
@@ -75,8 +76,9 @@
                 <TextView
                     android:id="@+id/txtVoteCount"
                     style="@style/Widget.Fixora.ReportAction.Score"
-                    android:layout_width="wrap_content"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
+                    android:layout_weight="1"
                     android:text="@string/fixora_vote_zero" />
 
                 <ImageButton
@@ -100,10 +102,10 @@
                     android:layout_height="wrap_content"
                     android:layout_gravity="center"
                     android:drawablePadding="6dp"
-                    android:drawableStart="@drawable/ic_fixora_report_action_comment"
                     android:importantForAccessibility="no"
                     android:text="@string/fixora_comments"
-                    android:textAppearance="@style/TextAppearance.Fixora.ReportAction" />
+                    android:textAppearance="@style/TextAppearance.Fixora.ReportAction"
+                    app:drawableStartCompat="@drawable/ic_fixora_report_action_comment" />
             </FrameLayout>
 
             <androidx.constraintlayout.helper.widget.Flow
@@ -112,7 +114,7 @@
                 android:importantForAccessibility="no"
                 app:constraint_referenced_ids="reportVotePill,btnCommentsContainer"
                 app:flow_horizontalBias="0"
-                app:flow_horizontalGap="8dp"
+                app:flow_horizontalGap="4dp"
                 app:flow_horizontalStyle="packed"
                 app:flow_verticalGap="4dp"
                 app:flow_wrapMode="chain"

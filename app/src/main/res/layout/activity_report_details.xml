@@ -21,13 +21,10 @@
             android:orientation="horizontal">
 
             <ImageButton
-                android:id="@+id/btnReportDetailBack"
-                style="@style/Widget.Fixora.ReportAction.Icon"
+                android:id="@+id/btnBack"
+                style="@style/FixoraBackButton"
                 android:layout_width="@dimen/fixora_touch_target"
-                android:layout_height="@dimen/fixora_touch_target"
-                android:background="@drawable/bg_fixora_report_action_pill"
-                android:contentDescription="@string/fixora_report_action_back"
-                android:src="@drawable/ic_fixora_report_action_back" />
+                android:layout_height="@dimen/fixora_touch_target" />
 
             <TextView
                 android:id="@+id/txtDetailTitle"
@@ -110,7 +107,8 @@
                         android:background="@drawable/bg_fixora_report_action_pill"
                         android:baselineAligned="false"
                         android:gravity="center_vertical"
-                        android:orientation="horizontal">
+                        android:orientation="horizontal"
+                        android:padding="0dp">
 
                         <ImageButton
                             android:id="@+id/btnPositive"
@@ -123,8 +121,9 @@
                         <TextView
                             android:id="@+id/txtDetailVotes"
                             style="@style/Widget.Fixora.ReportAction.Score"
-                            android:layout_width="wrap_content"
+                            android:layout_width="0dp"
                             android:layout_height="wrap_content"
+                            android:layout_weight="1"
                             android:accessibilityLiveRegion="polite" />
 
                         <ImageButton
@@ -143,13 +142,13 @@
                         android:layout_height="wrap_content"
                         android:backgroundTint="@null"
                         android:drawablePadding="6dp"
-                        android:drawableStart="@drawable/ic_fixora_report_action_comment"
                         android:letterSpacing="0"
                         android:stateListAnimator="@null"
                         android:text="@string/fixora_comments"
                         android:textAllCaps="false"
                         android:textAppearance="@style/TextAppearance.Fixora.ReportAction"
-                        android:textColor="@color/fixora_report_action_on_surface" />
+                        android:textColor="@color/fixora_report_action_on_surface"
+                        app:drawableStartCompat="@drawable/ic_fixora_report_action_comment" />
 
                     <androidx.constraintlayout.helper.widget.Flow
                         android:layout_width="0dp"
@@ -157,7 +156,7 @@
                         android:importantForAccessibility="no"
                         app:constraint_referenced_ids="reportVotePill,btnDetailComments"
                         app:flow_horizontalBias="0"
-                        app:flow_horizontalGap="8dp"
+                        app:flow_horizontalGap="4dp"
                         app:flow_horizontalStyle="packed"
                         app:flow_verticalGap="4dp"
                         app:flow_wrapMode="chain"
@@ -197,6 +196,7 @@
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/editComment"
+                style="@style/Widget.Fixora.FormEditText"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="top|start"

@@ -30,7 +30,7 @@
             android:id="@+id/txtTechnicianLocation"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
+            android:layout_marginTop="8dp"
             android:textAppearance="@style/TextAppearance.Fixora.Metadata" />
 
         <TextView
@@ -52,8 +52,9 @@
         <Button
             android:id="@+id/btnTechnicianDetails"
             style="@style/Widget.Fixora.Button.Outlined"
-            android:layout_width="match_parent"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_gravity="start"
             android:layout_marginTop="12dp"
             android:text="@string/fixora_report_open" />
 

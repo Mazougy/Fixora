@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_enabled="false" android:color="@color/fixora_outline" android:alpha="0.38" />
+    <item android:state_enabled="true" android:state_focused="true" android:color="@color/fixora_blue" />
+    <item android:state_hovered="true" android:color="@color/fixora_text" />
+    <item android:color="@color/fixora_outline" />
+</selector>

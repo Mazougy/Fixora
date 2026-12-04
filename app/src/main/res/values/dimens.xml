@@ -3,7 +3,13 @@
     <dimen name="fixora_screen_padding">16dp</dimen>
     <dimen name="fixora_form_padding">24dp</dimen>
     <dimen name="fixora_form_max_width">520dp</dimen>
+    <dimen name="fixora_form_field_gap">12dp</dimen>
+    <dimen name="fixora_form_section_gap">24dp</dimen>
+    <dimen name="fixora_login_top_padding">48dp</dimen>
     <dimen name="fixora_card_radius">16dp</dimen>
     <dimen name="fixora_control_radius">12dp</dimen>
     <dimen name="fixora_touch_target">48dp</dimen>
+    <dimen name="fixora_primary_button_height">52dp</dimen>
+    <dimen name="fixora_screen_header_height">64dp</dimen>
+    <dimen name="fixora_screen_header_inset">8dp</dimen>
 </resources>

@@ -43,6 +43,11 @@ public abstract class DataActivity extends AppCompatActivity {
             return WindowInsetsCompat.CONSUMED;
         });
         ViewCompat.requestApplyInsets(content);
+
+        View backButton = findViewById(R.id.btnBack);
+        if (backButton != null) {
+            backButton.setOnClickListener(view -> getOnBackPressedDispatcher().onBackPressed());
+        }
     }
 
     protected AuthData auth() {

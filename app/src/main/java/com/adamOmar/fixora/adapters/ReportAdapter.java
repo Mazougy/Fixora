@@ -113,7 +113,7 @@ public class ReportAdapter extends RecyclerView.Adapter<ReportAdapter.ReportView
     private void bindVoteProgress(ReportViewHolder holder) {
         holder.btnUpvote.setEnabled(!voteInProgress);
         holder.btnDownvote.setEnabled(!voteInProgress);
-        float alpha = voteInProgress ? 0.45f : 1f;
+        float alpha = voteInProgress ? 0.60f : 1f;
         holder.btnUpvote.setAlpha(alpha);
         holder.btnDownvote.setAlpha(alpha);
     }

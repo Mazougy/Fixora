@@ -2,7 +2,6 @@ package com.adamOmar.fixora;
 
 import android.os.Bundle;
 import android.view.View;
-import android.view.accessibility.AccessibilityNodeInfo;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageButton;
@@ -69,12 +68,9 @@ public class ReportDetailsActivity extends DataActivity {
         btnNegative = findViewById(R.id.btnNegative);
         btnComment = findViewById(R.id.btnComment);
 
-        findViewById(R.id.btnReportDetailBack).setOnClickListener(view -> getOnBackPressedDispatcher().onBackPressed());
         ScrollView detailScroll = findViewById(R.id.reportDetailScroll);
-        findViewById(R.id.btnDetailComments).setOnClickListener(view -> {
-            detailScroll.smoothScrollTo(0, commentsHeading.getTop());
-            commentsHeading.performAccessibilityAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null);
-        });
+        findViewById(R.id.btnDetailComments).setOnClickListener(view ->
+                detailScroll.smoothScrollTo(0, commentsHeading.getTop()));
         btnPositive.setOnClickListener(view -> castVote(1));
         btnNegative.setOnClickListener(view -> castVote(-1));
         btnComment.setOnClickListener(view -> addComment());
@@ -206,7 +202,7 @@ public class ReportDetailsActivity extends DataActivity {
         boolean voteEnabled = reportLoaded && canVote && !voting;
         btnPositive.setEnabled(voteEnabled);
         btnNegative.setEnabled(voteEnabled);
-        float alpha = voting ? 0.45f : 1f;
+        float alpha = voting ? 0.60f : 1f;
         btnPositive.setAlpha(alpha);
         btnNegative.setAlpha(alpha);
         btnComment.setEnabled(reportLoaded && currentUser != null && !postingComment);

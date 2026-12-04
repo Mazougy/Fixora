@@ -5,12 +5,13 @@
     <color name="fixora_on_blue">@color/fixora_white</color>
     <color name="fixora_primary_container">#E8F0FF</color>
     <color name="fixora_on_primary_container">#1E40AF</color>
-    <color name="fixora_screen">#F4F7FC</color>
+    <color name="fixora_screen">#F5F7FA</color>
     <color name="fixora_surface">@color/fixora_white</color>
-    <color name="fixora_text">#14233C</color>
-    <color name="fixora_text_secondary">#475569</color>
-    <color name="fixora_outline">#64748B</color>
-    <color name="fixora_border">#D6E0EF</color>
+    <color name="fixora_surface_variant">#EAEEF3</color>
+    <color name="fixora_text">#17212F</color>
+    <color name="fixora_text_secondary">#4D5B6A</color>
+    <color name="fixora_outline">#6C7786</color>
+    <color name="fixora_border">#DDE3EB</color>
     <color name="fixora_error">#B42318</color>
     <color name="fixora_on_error">@color/fixora_white</color>
 

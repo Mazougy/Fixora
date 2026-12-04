@@ -8,11 +8,9 @@
     <string name="fixora_report_action_score">Score : %1$d</string>
     <string name="fixora_report_action_view_comments">Voir les commentaires</string>
     <string name="fixora_report_action_comments_total">Commentaires (%1$d)</string>
-    <string name="fixora_report_action_back">Retour</string>
 
-    <style name="TextAppearance.Fixora.ReportAction" parent="TextAppearance.Fixora.Metadata">
+    <style name="TextAppearance.Fixora.ReportAction" parent="TextAppearance.Fixora.Button">
         <item name="android:textColor">@color/fixora_report_action_on_surface</item>
-        <item name="android:textStyle">bold</item>
     </style>
 
     <style name="Widget.Fixora.ReportAction.Icon" parent="@android:style/Widget.ImageButton">

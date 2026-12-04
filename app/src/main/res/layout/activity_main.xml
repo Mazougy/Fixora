@@ -5,7 +5,9 @@
     android:layout_height="match_parent"
     android:background="@color/fixora_screen"
     android:orientation="vertical"
-    android:padding="@dimen/fixora_screen_padding">
+    android:paddingStart="@dimen/fixora_screen_padding"
+    android:paddingTop="@dimen/fixora_screen_padding"
+    android:paddingEnd="@dimen/fixora_screen_padding">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -26,11 +28,11 @@
 
         <ImageButton
             android:id="@+id/btnProfileMenu"
+            style="@style/Widget.Fixora.ReportAction.Icon"
             android:layout_width="@dimen/fixora_touch_target"
             android:layout_height="@dimen/fixora_touch_target"
-            android:background="@drawable/reddit_pill_bg"
+            android:background="@drawable/bg_fixora_report_action_pill"
             android:contentDescription="@string/fixora_account_menu"
-            android:foreground="?attr/selectableItemBackground"
             android:padding="12dp"
             android:scaleType="fitCenter"
             android:src="@drawable/ic_account" />
@@ -66,7 +68,7 @@
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="24dp"
+        android:layout_marginTop="20dp"
         android:layout_marginBottom="12dp"
         android:accessibilityHeading="true"
         android:text="@string/fixora_report_feed"
@@ -87,5 +89,7 @@
         android:id="@+id/recyclerReports"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1" />
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:paddingBottom="4dp" />
 </LinearLayout>

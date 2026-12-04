@@ -4,6 +4,9 @@ import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.accessibility.AccessibilityNodeInfo;
+import android.widget.Button;
+import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.TextView;
 
@@ -17,6 +20,7 @@ import com.adamOmar.fixora.utils.ReportUi;
 import java.util.List;
 
 public class ReportAdapter extends RecyclerView.Adapter<ReportAdapter.ReportViewHolder> {
+    private static final Object VOTE_PROGRESS_PAYLOAD = new Object();
 
     public interface OnReportClick {
         void onClick(Report report);
@@ -30,6 +34,7 @@ public class ReportAdapter extends RecyclerView.Adapter<ReportAdapter.ReportView
     private final OnReportClick listener;
     private final OnVoteClick voteListener;
     private boolean votingEnabled = true;
+    private boolean voteInProgress;
 
     public ReportAdapter(List<Report> reports, OnReportClick listener) {
         this(reports, listener, null);
@@ -52,6 +57,12 @@ public class ReportAdapter extends RecyclerView.Adapter<ReportAdapter.ReportView
         notifyDataSetChanged();
     }
 
+    public void setVoteInProgress(boolean inProgress) {
+        if (inProgress == voteInProgress) return;
+        voteInProgress = inProgress;
+        notifyItemRangeChanged(0, getItemCount(), VOTE_PROGRESS_PAYLOAD);
+    }
+
     @NonNull
     @Override
     public ReportViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
@@ -71,21 +82,40 @@ public class ReportAdapter extends RecyclerView.Adapter<ReportAdapter.ReportView
         holder.authorInfo.setText(context.getString(R.string.ui_report_author, authorName));
         ReportUi.bindStatus(holder.status, report.status);
 
-        int score = report.positiveVotes - report.negativeVotes;
-        holder.voteCount.setText(String.valueOf(score));
+        boolean showVoteButtons = voteListener != null && votingEnabled;
+        long score = (long) report.positiveVotes - report.negativeVotes;
+        String scoreLabel = context.getString(R.string.fixora_report_action_score, score);
+        holder.voteCount.setText(showVoteButtons
+                ? context.getString(R.string.fixora_report_action_score_value, score) : scoreLabel);
+        holder.voteCount.setContentDescription(showVoteButtons ? scoreLabel : null);
 
         ReportUi.displayPhoto(holder.imagePhoto, report.photoUrl);
 
         holder.itemView.setOnClickListener(v -> listener.onClick(report));
         holder.commentsContainer.setOnClickListener(v -> listener.onClick(report));
 
-        boolean showVoteButtons = voteListener != null && votingEnabled;
         holder.btnUpvote.setVisibility(showVoteButtons ? View.VISIBLE : View.GONE);
         holder.btnDownvote.setVisibility(showVoteButtons ? View.VISIBLE : View.GONE);
-        if (showVoteButtons) {
-            holder.btnUpvote.setOnClickListener(v -> voteListener.onVote(report, 1));
-            holder.btnDownvote.setOnClickListener(v -> voteListener.onVote(report, -1));
+        holder.btnUpvote.setOnClickListener(showVoteButtons ? v -> voteListener.onVote(report, 1) : null);
+        holder.btnDownvote.setOnClickListener(showVoteButtons ? v -> voteListener.onVote(report, -1) : null);
+        bindVoteProgress(holder);
+    }
+
+    @Override
+    public void onBindViewHolder(@NonNull ReportViewHolder holder, int position, @NonNull List<Object> payloads) {
+        if (payloads.contains(VOTE_PROGRESS_PAYLOAD)) {
+            bindVoteProgress(holder);
+            return;
         }
+        super.onBindViewHolder(holder, position, payloads);
+    }
+
+    private void bindVoteProgress(ReportViewHolder holder) {
+        holder.btnUpvote.setEnabled(!voteInProgress);
+        holder.btnDownvote.setEnabled(!voteInProgress);
+        float alpha = voteInProgress ? 0.45f : 1f;
+        holder.btnUpvote.setAlpha(alpha);
+        holder.btnDownvote.setAlpha(alpha);
     }
 
     @Override
@@ -99,8 +129,8 @@ public class ReportAdapter extends RecyclerView.Adapter<ReportAdapter.ReportView
         TextView location;
         TextView status;
         TextView voteCount;
-        TextView btnUpvote;
-        TextView btnDownvote;
+        ImageButton btnUpvote;
+        ImageButton btnDownvote;
         View commentsContainer;
         ImageView imagePhoto;
 
@@ -114,6 +144,13 @@ public class ReportAdapter extends RecyclerView.Adapter<ReportAdapter.ReportView
             btnUpvote = itemView.findViewById(R.id.btnUpvote);
             btnDownvote = itemView.findViewById(R.id.btnDownvote);
             commentsContainer = itemView.findViewById(R.id.btnCommentsContainer);
+            commentsContainer.setAccessibilityDelegate(new View.AccessibilityDelegate() {
+                @Override
+                public void onInitializeAccessibilityNodeInfo(View host, AccessibilityNodeInfo info) {
+                    super.onInitializeAccessibilityNodeInfo(host, info);
+                    info.setClassName(Button.class.getName());
+                }
+            });
             imagePhoto = itemView.findViewById(R.id.imgReportPhoto);
         }
     }

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="fixora_report_action_surface">#272E34</color>
+    <color name="fixora_report_action_on_surface">#F2F5F8</color>
+    <color name="fixora_report_action_ripple">#33F2F5F8</color>
+</resources>

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="fixora_report_action_surface">#EDF1F4</color>
+    <color name="fixora_report_action_on_surface">#25313D</color>
+    <color name="fixora_report_action_ripple">#2625313D</color>
+
+    <string name="fixora_report_action_score_value">%1$d</string>
+    <string name="fixora_report_action_score">Score : %1$d</string>
+    <string name="fixora_report_action_view_comments">Voir les commentaires</string>
+    <string name="fixora_report_action_comments_total">Commentaires (%1$d)</string>
+    <string name="fixora_report_action_back">Retour</string>
+
+    <style name="TextAppearance.Fixora.ReportAction" parent="TextAppearance.Fixora.Metadata">
+        <item name="android:textColor">@color/fixora_report_action_on_surface</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="Widget.Fixora.ReportAction.Icon" parent="@android:style/Widget.ImageButton">
+        <item name="android:background">@android:color/transparent</item>
+        <item name="android:foreground">@drawable/ripple_fixora_report_action</item>
+        <item name="android:focusable">true</item>
+        <item name="android:padding">0dp</item>
+        <item name="android:scaleType">center</item>
+    </style>
+
+    <style name="Widget.Fixora.ReportAction.Score" parent="">
+        <item name="android:gravity">center</item>
+        <item name="android:minWidth">24dp</item>
+        <item name="android:minHeight">@dimen/fixora_touch_target</item>
+        <item name="android:paddingHorizontal">8dp</item>
+        <item name="android:textAppearance">@style/TextAppearance.Fixora.ReportAction</item>
+    </style>
+
+    <style name="Widget.Fixora.ReportAction.Comment" parent="">
+        <item name="android:background">@drawable/bg_fixora_report_action_pill</item>
+        <item name="android:foreground">@drawable/ripple_fixora_report_action</item>
+        <item name="android:contentDescription">@string/fixora_report_action_view_comments</item>
+        <item name="android:focusable">true</item>
+        <item name="android:gravity">center</item>
+        <item name="android:minWidth">@dimen/fixora_touch_target</item>
+        <item name="android:minHeight">@dimen/fixora_touch_target</item>
+        <item name="android:paddingHorizontal">12dp</item>
+        <item name="android:paddingVertical">6dp</item>
+    </style>
+</resources>

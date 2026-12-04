@@ -45,7 +45,6 @@ public class MainActivity extends DataActivity {
         btnAdmin = findViewById(R.id.btnAdmin);
         btnTechnician = findViewById(R.id.btnTechnician);
         ImageButton btnProfileMenu = findViewById(R.id.btnProfileMenu);
-        btnProfileMenu.setClipToOutline(true);
         RecyclerView recyclerReports = findViewById(R.id.recyclerReports);
 
         adapter = new ReportAdapter(Collections.emptyList(), report -> openReport(report.id),
@@ -139,17 +138,22 @@ public class MainActivity extends DataActivity {
         User voter = currentUser;
         if (voter == null || voting) return;
 
-        voting = true;
+        setVoting(true);
         runData(() -> {
             reports().vote(reportId, voter.id, voter.role, value);
             return null;
         }, unused -> {
-            voting = false;
+            setVoting(false);
             message(R.string.ui_vote_saved);
             loadReports();
         }, error -> {
-            voting = false;
+            setVoting(false);
             showError(error);
         });
+    }
+
+    private void setVoting(boolean voting) {
+        this.voting = voting;
+        adapter.setVoteInProgress(voting);
     }
 }

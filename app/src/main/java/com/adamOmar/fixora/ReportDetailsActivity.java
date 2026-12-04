@@ -1,9 +1,13 @@
 package com.adamOmar.fixora;
 
 import android.os.Bundle;
+import android.view.View;
+import android.view.accessibility.AccessibilityNodeInfo;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ImageButton;
 import android.widget.ImageView;
+import android.widget.ScrollView;
 import android.widget.TextView;
 
 import com.adamOmar.fixora.models.Comment;
@@ -28,11 +32,13 @@ public class ReportDetailsActivity extends DataActivity {
     private TextView txtObservedAt;
     private TextView txtStatus;
     private TextView txtVotes;
+    private TextView commentsHeading;
     private TextView txtComments;
+    private View reportActions;
     private ImageView imgPhoto;
     private EditText editComment;
-    private Button btnPositive;
-    private Button btnNegative;
+    private ImageButton btnPositive;
+    private ImageButton btnNegative;
     private Button btnComment;
 
     @Override
@@ -54,13 +60,21 @@ public class ReportDetailsActivity extends DataActivity {
         txtObservedAt = findViewById(R.id.txtDetailObservedAt);
         txtStatus = findViewById(R.id.txtDetailStatus);
         txtVotes = findViewById(R.id.txtDetailVotes);
+        commentsHeading = findViewById(R.id.txtReportCommentsHeading);
         txtComments = findViewById(R.id.txtComments);
+        reportActions = findViewById(R.id.reportDetailActions);
         imgPhoto = findViewById(R.id.imgDetailPhoto);
         editComment = findViewById(R.id.editComment);
         btnPositive = findViewById(R.id.btnPositive);
         btnNegative = findViewById(R.id.btnNegative);
         btnComment = findViewById(R.id.btnComment);
 
+        findViewById(R.id.btnReportDetailBack).setOnClickListener(view -> getOnBackPressedDispatcher().onBackPressed());
+        ScrollView detailScroll = findViewById(R.id.reportDetailScroll);
+        findViewById(R.id.btnDetailComments).setOnClickListener(view -> {
+            detailScroll.smoothScrollTo(0, commentsHeading.getTop());
+            commentsHeading.performAccessibilityAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null);
+        });
         btnPositive.setOnClickListener(view -> castVote(1));
         btnNegative.setOnClickListener(view -> castVote(-1));
         btnComment.setOnClickListener(view -> addComment());
@@ -100,21 +114,28 @@ public class ReportDetailsActivity extends DataActivity {
         txtObservedAt.setText(getString(R.string.ui_report_observed_at, report.observedAt));
         String author = report.authorName == null ? getString(R.string.ui_author_unknown) : report.authorName;
         txtAuthor.setText(getString(R.string.ui_report_author, author));
-        txtVotes.setText(String.valueOf(report.positiveVotes - report.negativeVotes));
+        long score = (long) report.positiveVotes - report.negativeVotes;
+        boolean canVote = canVote(currentUser);
+        String scoreLabel = getString(R.string.fixora_report_action_score, score);
+        txtVotes.setText(canVote ? getString(R.string.fixora_report_action_score_value, score) : scoreLabel);
+        txtVotes.setContentDescription(canVote ? scoreLabel : null);
         ReportUi.bindStatus(txtStatus, report.status);
         ReportUi.displayPhoto(imgPhoto, report.photoUrl);
         reportLoaded = true;
+        reportActions.setVisibility(View.VISIBLE);
         updateActions();
     }
 
     private void loadComments() {
         runData(() -> reports().getComments(reportId), this::showComments, error -> {
+            commentsHeading.setText(R.string.fixora_comments);
             txtComments.setText(R.string.ui_comments_load_error);
             showError(error);
         });
     }
 
     private void showComments(List<Comment> comments) {
+        commentsHeading.setText(getString(R.string.fixora_report_action_comments_total, comments.size()));
         if (comments.isEmpty()) {
             txtComments.setText(R.string.fixora_comments_empty);
             return;
@@ -179,9 +200,15 @@ public class ReportDetailsActivity extends DataActivity {
     }
 
     private void updateActions() {
-        boolean voteEnabled = reportLoaded && canVote(currentUser) && !voting;
+        boolean canVote = canVote(currentUser);
+        btnPositive.setVisibility(canVote ? View.VISIBLE : View.GONE);
+        btnNegative.setVisibility(canVote ? View.VISIBLE : View.GONE);
+        boolean voteEnabled = reportLoaded && canVote && !voting;
         btnPositive.setEnabled(voteEnabled);
         btnNegative.setEnabled(voteEnabled);
+        float alpha = voting ? 0.45f : 1f;
+        btnPositive.setAlpha(alpha);
+        btnNegative.setAlpha(alpha);
         btnComment.setEnabled(reportLoaded && currentUser != null && !postingComment);
     }
 

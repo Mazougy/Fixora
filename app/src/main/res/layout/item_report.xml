@@ -51,10 +51,12 @@
             android:contentDescription="@string/fixora_report_photo"
             android:visibility="gone" />
 
-        <androidx.constraintlayout.widget.ConstraintLayout
+        <com.adamOmar.fixora.views.ReportActionsLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp">
+            android:layout_marginTop="12dp"
+            android:baselineAligned="false"
+            android:gravity="start|center_vertical">
 
             <LinearLayout
                 android:id="@+id/reportVotePill"
@@ -109,19 +111,6 @@
                     app:drawableStartCompat="@drawable/ic_fixora_report_action_comment" />
             </FrameLayout>
 
-            <androidx.constraintlayout.helper.widget.Flow
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:importantForAccessibility="no"
-                app:constraint_referenced_ids="reportVotePill,btnCommentsContainer"
-                app:flow_horizontalBias="0"
-                app:flow_horizontalGap="4dp"
-                app:flow_horizontalStyle="packed"
-                app:flow_verticalGap="4dp"
-                app:flow_wrapMode="chain"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent" />
-        </androidx.constraintlayout.widget.ConstraintLayout>
+        </com.adamOmar.fixora.views.ReportActionsLayout>
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

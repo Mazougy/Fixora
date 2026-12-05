@@ -1,0 +1,687 @@
+package com.adamOmar.fixora.database;
+
+import android.content.ContentValues;
+import android.content.Context;
+import android.database.Cursor;
+import android.database.sqlite.SQLiteDatabase;
+import android.database.sqlite.SQLiteOpenHelper;
+import android.os.Handler;
+import android.os.Looper;
+
+import com.adamOmar.fixora.models.Comment;
+import com.adamOmar.fixora.models.Report;
+import com.adamOmar.fixora.models.User;
+import com.adamOmar.fixora.utils.Constants;
+import com.adamOmar.fixora.utils.PasswordUtils;
+
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+import java.util.Locale;
+import java.util.UUID;
+import java.util.concurrent.CopyOnWriteArrayList;
+
+/**
+ * Base SQLite locale fixora.db (v1) conforme au contrat SQLite de Fixora.
+ */
+public class DatabaseHelper extends SQLiteOpenHelper {
+
+    public static final String DATABASE_NAME = "fixora.db";
+    public static final int DATABASE_VERSION = 1;
+
+    public static final String TABLE_USERS = "users";
+    public static final String TABLE_REPORTS = "reports";
+    public static final String TABLE_COMMENTS = "comments";
+    public static final String TABLE_VOTES = "votes";
+
+    public interface DataChangeListener {
+        void onDataChanged(String entity);
+    }
+
+    private final CopyOnWriteArrayList<DataChangeListener> listeners = new CopyOnWriteArrayList<>();
+    private final Handler mainHandler = createMainHandler();
+
+    private static Handler createMainHandler() {
+        try {
+            Looper looper = Looper.getMainLooper();
+            return looper != null ? new Handler(looper) : null;
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
+    public DatabaseHelper(Context context) {
+        this(context.getApplicationContext(), DATABASE_NAME);
+    }
+
+    public DatabaseHelper(Context context, String databaseName) {
+        super(context, databaseName, null, DATABASE_VERSION);
+    }
+
+    public void registerDataChangeListener(DataChangeListener listener) {
+        if (listener != null && !listeners.contains(listener)) {
+            listeners.add(listener);
+        }
+    }
+
+    public void unregisterDataChangeListener(DataChangeListener listener) {
+        if (listener != null) {
+            listeners.remove(listener);
+        }
+    }
+
+    public void notifyDataChanged(String entity) {
+        if (listeners.isEmpty()) return;
+        Runnable dispatch = () -> {
+            for (DataChangeListener listener : listeners) {
+                listener.onDataChanged(entity);
+            }
+        };
+        if (mainHandler != null && Looper.myLooper() != Looper.getMainLooper()) {
+            mainHandler.post(dispatch);
+        } else {
+            dispatch.run();
+        }
+    }
+
+    @Override
+    public void onConfigure(SQLiteDatabase db) {
+        super.onConfigure(db);
+        db.setForeignKeyConstraintsEnabled(true);
+    }
+
+    @Override
+    public void onCreate(SQLiteDatabase db) {
+        db.execSQL("CREATE TABLE users ("
+                + "id TEXT NOT NULL PRIMARY KEY CHECK (length(trim(id)) > 0), "
+                + "fullName TEXT NOT NULL CHECK (length(trim(fullName)) > 0), "
+                + "email TEXT NOT NULL COLLATE NOCASE UNIQUE "
+                + "CHECK (length(email) > length('@fsm.u-monastir.tn') AND email LIKE '%@fsm.u-monastir.tn'), "
+                + "passwordHash TEXT NOT NULL CHECK (length(passwordHash) > 0), "
+                + "passwordSalt TEXT NOT NULL CHECK (length(passwordSalt) > 0), "
+                + "role TEXT NOT NULL CHECK (role IN ('student', 'teacher', 'admin', 'technician')), "
+                + "institutionalId TEXT CHECK ("
+                + "institutionalId IS NULL OR ("
+                + "length(institutionalId) = 8 AND institutionalId NOT GLOB '*[^0-9]*'"
+                + ")), "
+                + "verified INTEGER NOT NULL DEFAULT 0 CHECK (verified IN (0, 1)), "
+                + "CHECK (role NOT IN ('student', 'teacher') OR institutionalId IS NOT NULL)"
+                + ")");
+
+        db.execSQL("CREATE TABLE reports ("
+                + "id TEXT NOT NULL PRIMARY KEY CHECK (length(trim(id)) > 0), "
+                + "title TEXT NOT NULL CHECK (length(trim(title)) > 0), "
+                + "description TEXT NOT NULL CHECK (length(trim(description)) > 0), "
+                + "location TEXT NOT NULL CHECK (length(trim(location)) > 0), "
+                + "observedAt TEXT NOT NULL CHECK (length(trim(observedAt)) > 0), "
+                + "photoUrl TEXT NOT NULL DEFAULT '', "
+                + "authorId TEXT NOT NULL REFERENCES users(id) ON DELETE RESTRICT, "
+                + "authorName TEXT NOT NULL, "
+                + "authorRole TEXT NOT NULL CHECK (authorRole IN ('student', 'teacher')), "
+                + "status TEXT NOT NULL CHECK (status IN ("
+                + "'PENDING_VALIDATION', 'SUBMITTED_TO_ADMIN', 'IN_PROGRESS', "
+                + "'TO_CONFIRM', 'RESOLVED', 'REJECTED')), "
+                + "technicianId TEXT REFERENCES users(id) ON DELETE RESTRICT, "
+                + "positiveVotes INTEGER NOT NULL DEFAULT 0 CHECK (positiveVotes >= 0), "
+                + "negativeVotes INTEGER NOT NULL DEFAULT 0 CHECK (negativeVotes >= 0), "
+                + "createdAt INTEGER NOT NULL CHECK (createdAt > 0), "
+                + "CHECK ("
+                + "(status IN ('IN_PROGRESS', 'TO_CONFIRM', 'RESOLVED') AND technicianId IS NOT NULL) "
+                + "OR "
+                + "(status IN ('PENDING_VALIDATION', 'SUBMITTED_TO_ADMIN', 'REJECTED') AND technicianId IS NULL)"
+                + ")"
+                + ")");
+
+        db.execSQL("CREATE TABLE comments ("
+                + "id TEXT NOT NULL PRIMARY KEY CHECK (length(trim(id)) > 0), "
+                + "reportId TEXT NOT NULL REFERENCES reports(id) ON DELETE CASCADE, "
+                + "authorId TEXT NOT NULL REFERENCES users(id) ON DELETE RESTRICT, "
+                + "authorName TEXT NOT NULL, "
+                + "text TEXT NOT NULL CHECK (length(trim(text)) > 0), "
+                + "createdAt INTEGER NOT NULL CHECK (createdAt > 0)"
+                + ")");
+
+        db.execSQL("CREATE TABLE votes ("
+                + "reportId TEXT NOT NULL REFERENCES reports(id) ON DELETE CASCADE, "
+                + "voterId TEXT NOT NULL REFERENCES users(id) ON DELETE RESTRICT, "
+                + "voterRole TEXT NOT NULL CHECK (voterRole IN ('student', 'teacher')), "
+                + "value INTEGER NOT NULL CHECK (value IN (-1, 1)), "
+                + "PRIMARY KEY (reportId, voterId)"
+                + ")");
+
+        db.execSQL("CREATE INDEX reports_by_creation ON reports (createdAt DESC)");
+        db.execSQL("CREATE INDEX reports_by_author ON reports (authorId, createdAt DESC)");
+        db.execSQL("CREATE INDEX reports_by_technician ON reports (technicianId, createdAt DESC)");
+        db.execSQL("CREATE INDEX reports_by_status ON reports (status, createdAt DESC)");
+        db.execSQL("CREATE INDEX comments_by_report ON comments (reportId, createdAt)");
+
+        seedDefaultUsers(db);
+    }
+
+    @Override
+    public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
+        // Migration incrémentale sans perte de données pour les versions futures.
+    }
+
+    private void seedDefaultUsers(SQLiteDatabase db) {
+        db.beginTransaction();
+        try {
+            insertSeedUser(db, "admin_1", "Administrateur FSM", "admin@fsm.u-monastir.tn",
+                    "Admin123!", Constants.ROLE_ADMIN, null, true);
+            insertSeedUser(db, "tech_1", "Karim Technicien", "technicien1@fsm.u-monastir.tn",
+                    "Tech123!", Constants.ROLE_TECHNICIAN, null, true);
+            insertSeedUser(db, "tech_2", "Sami Maintenance", "technicien2@fsm.u-monastir.tn",
+                    "Tech123!", Constants.ROLE_TECHNICIAN, null, true);
+            insertSeedUser(db, "student_1", "Adam Etudiant", "etudiant@fsm.u-monastir.tn",
+                    "Student123!", Constants.ROLE_STUDENT, "12345678", true);
+            insertSeedUser(db, "teacher_1", "Omar Enseignant", "enseignant@fsm.u-monastir.tn",
+                    "Teacher123!", Constants.ROLE_TEACHER, "87654321", true);
+            db.setTransactionSuccessful();
+        } finally {
+            db.endTransaction();
+        }
+    }
+
+    private void insertSeedUser(SQLiteDatabase db, String id, String fullName, String email,
+                                String rawPassword, String role, String institutionalId, boolean verified) {
+        PasswordUtils.HashedPassword hashed = PasswordUtils.hashPassword(rawPassword);
+        ContentValues values = new ContentValues();
+        values.put("id", id);
+        values.put("fullName", fullName);
+        values.put("email", email.toLowerCase(Locale.ROOT));
+        values.put("passwordHash", hashed.hashBase64);
+        values.put("passwordSalt", hashed.saltBase64);
+        values.put("role", role);
+        if (institutionalId == null) {
+            values.putNull("institutionalId");
+        } else {
+            values.put("institutionalId", institutionalId);
+        }
+        values.put("verified", verified ? 1 : 0);
+        db.insertWithOnConflict(TABLE_USERS, null, values, SQLiteDatabase.CONFLICT_IGNORE);
+    }
+
+    // ==================== UTILISATEURS ====================
+
+    public User authenticateUser(String email, String password) {
+        if (email == null || password == null) return null;
+        String cleanEmail = email.trim().toLowerCase(Locale.ROOT);
+        SQLiteDatabase db = getReadableDatabase();
+        try (Cursor cursor = db.query(
+                TABLE_USERS,
+                new String[]{"id", "fullName", "email", "passwordHash", "passwordSalt", "role", "institutionalId", "verified"},
+                "email = ? COLLATE NOCASE",
+                new String[]{cleanEmail},
+                null, null, null)) {
+            if (!cursor.moveToFirst()) {
+                return null;
+            }
+            String storedHash = cursor.getString(cursor.getColumnIndexOrThrow("passwordHash"));
+            String storedSalt = cursor.getString(cursor.getColumnIndexOrThrow("passwordSalt"));
+            if (!PasswordUtils.verifyPassword(password, storedHash, storedSalt)) {
+                return null;
+            }
+            return mapUser(cursor);
+        }
+    }
+
+    public User insertUser(String fullName, String email, String password,
+                           String institutionalId, String role, boolean verified) {
+        String cleanEmail = email.trim().toLowerCase(Locale.ROOT);
+        SQLiteDatabase db = getWritableDatabase();
+        db.beginTransaction();
+        try {
+            if (getUserByEmailInternal(db, cleanEmail) != null) {
+                throw new IllegalStateException("Cette adresse e-mail est déjà inscrite.");
+            }
+            PasswordUtils.HashedPassword hashed = PasswordUtils.hashPassword(password);
+            String userId = UUID.randomUUID().toString();
+
+            ContentValues values = new ContentValues();
+            values.put("id", userId);
+            values.put("fullName", fullName.trim());
+            values.put("email", cleanEmail);
+            values.put("passwordHash", hashed.hashBase64);
+            values.put("passwordSalt", hashed.saltBase64);
+            values.put("role", role);
+            if (institutionalId == null || institutionalId.trim().isEmpty()) {
+                values.putNull("institutionalId");
+            } else {
+                values.put("institutionalId", institutionalId.trim());
+            }
+            values.put("verified", verified ? 1 : 0);
+
+            db.insertOrThrow(TABLE_USERS, null, values);
+            db.setTransactionSuccessful();
+            notifyDataChanged(Constants.USERS);
+            return new User(userId, fullName.trim(), cleanEmail, role,
+                    institutionalId == null ? null : institutionalId.trim(), verified);
+        } finally {
+            db.endTransaction();
+        }
+    }
+
+    public User getUserById(String userId) {
+        if (userId == null || userId.trim().isEmpty()) return null;
+        SQLiteDatabase db = getReadableDatabase();
+        try (Cursor cursor = db.query(
+                TABLE_USERS,
+                new String[]{"id", "fullName", "email", "role", "institutionalId", "verified"},
+                "id = ?",
+                new String[]{userId.trim()},
+                null, null, null)) {
+            return cursor.moveToFirst() ? mapUser(cursor) : null;
+        }
+    }
+
+    private User getUserByEmailInternal(SQLiteDatabase db, String cleanEmail) {
+        try (Cursor cursor = db.query(
+                TABLE_USERS,
+                new String[]{"id", "fullName", "email", "role", "institutionalId", "verified"},
+                "email = ? COLLATE NOCASE",
+                new String[]{cleanEmail},
+                null, null, null)) {
+            return cursor.moveToFirst() ? mapUser(cursor) : null;
+        }
+    }
+
+    public List<User> getUnverifiedUsers() {
+        SQLiteDatabase db = getReadableDatabase();
+        List<User> users = new ArrayList<>();
+        try (Cursor cursor = db.query(
+                TABLE_USERS,
+                new String[]{"id", "fullName", "email", "role", "institutionalId", "verified"},
+                "verified = 0 AND role IN (?, ?)",
+                new String[]{Constants.ROLE_STUDENT, Constants.ROLE_TEACHER},
+                null, null, "fullName COLLATE NOCASE ASC")) {
+            while (cursor.moveToNext()) {
+                users.add(mapUser(cursor));
+            }
+        }
+        return users;
+    }
+
+    public List<User> getUsersByRole(String role) {
+        SQLiteDatabase db = getReadableDatabase();
+        List<User> users = new ArrayList<>();
+        try (Cursor cursor = db.query(
+                TABLE_USERS,
+                new String[]{"id", "fullName", "email", "role", "institutionalId", "verified"},
+                "role = ?",
+                new String[]{role},
+                null, null, "fullName COLLATE NOCASE ASC")) {
+            while (cursor.moveToNext()) {
+                users.add(mapUser(cursor));
+            }
+        }
+        return users;
+    }
+
+    public void verifyUser(String userId) {
+        if (userId == null || userId.trim().isEmpty()) {
+            throw new IllegalArgumentException("Identifiant utilisateur invalide.");
+        }
+        SQLiteDatabase db = getWritableDatabase();
+        db.beginTransaction();
+        try {
+            User target = getUserById(userId);
+            if (target == null || (!Constants.ROLE_STUDENT.equals(target.role)
+                    && !Constants.ROLE_TEACHER.equals(target.role))) {
+                throw new IllegalArgumentException("Profil étudiant ou enseignant introuvable.");
+            }
+            ContentValues values = new ContentValues();
+            values.put("verified", 1);
+            db.update(TABLE_USERS, values, "id = ?", new String[]{userId.trim()});
+            db.setTransactionSuccessful();
+            notifyDataChanged(Constants.USERS);
+        } finally {
+            db.endTransaction();
+        }
+    }
+
+    // ==================== SIGNALEMENTS ====================
+
+    public void createReportTransaction(Report report) {
+        boolean isStudent = Constants.ROLE_STUDENT.equals(report.authorRole);
+        report.id = UUID.randomUUID().toString();
+        report.status = isStudent ? Constants.PENDING_VALIDATION : Constants.SUBMITTED_TO_ADMIN;
+        report.positiveVotes = isStudent ? 1 : 0;
+        report.negativeVotes = 0;
+        report.technicianId = null;
+        long now = System.currentTimeMillis();
+        report.createdAt = new Date(now);
+
+        SQLiteDatabase db = getWritableDatabase();
+        db.beginTransaction();
+        try {
+            ContentValues reportValues = new ContentValues();
+            reportValues.put("id", report.id);
+            reportValues.put("title", report.title.trim());
+            reportValues.put("description", report.description.trim());
+            reportValues.put("location", report.location.trim());
+            reportValues.put("observedAt", report.observedAt.trim());
+            reportValues.put("photoUrl", report.photoUrl != null ? report.photoUrl : "");
+            reportValues.put("authorId", report.authorId);
+            reportValues.put("authorName", report.authorName);
+            reportValues.put("authorRole", report.authorRole);
+            reportValues.put("status", report.status);
+            reportValues.putNull("technicianId");
+            reportValues.put("positiveVotes", report.positiveVotes);
+            reportValues.put("negativeVotes", 0);
+            reportValues.put("createdAt", now);
+
+            db.insertOrThrow(TABLE_REPORTS, null, reportValues);
+
+            if (isStudent) {
+                ContentValues voteValues = new ContentValues();
+                voteValues.put("reportId", report.id);
+                voteValues.put("voterId", report.authorId);
+                voteValues.put("voterRole", report.authorRole);
+                voteValues.put("value", 1);
+                db.insertOrThrow(TABLE_VOTES, null, voteValues);
+            }
+
+            db.setTransactionSuccessful();
+            notifyDataChanged(Constants.REPORTS);
+        } finally {
+            db.endTransaction();
+        }
+    }
+
+    public List<Report> getReports() {
+        return queryReports(null, null, "createdAt DESC");
+    }
+
+    public List<Report> getReportsByAuthor(String authorId) {
+        if (authorId == null) return new ArrayList<>();
+        return queryReports("authorId = ?", new String[]{authorId}, "createdAt DESC");
+    }
+
+    public List<Report> getReportsForAdmin() {
+        return queryReports(
+                "status IN (?, ?)",
+                new String[]{Constants.SUBMITTED_TO_ADMIN, Constants.TO_CONFIRM},
+                "createdAt DESC"
+        );
+    }
+
+    public List<Report> getReportsForTechnician(String technicianId) {
+        if (technicianId == null) return new ArrayList<>();
+        return queryReports("technicianId = ?", new String[]{technicianId}, "createdAt DESC");
+    }
+
+    public Report getReport(String reportId) {
+        if (reportId == null || reportId.trim().isEmpty()) return null;
+        List<Report> list = queryReports("id = ?", new String[]{reportId}, null);
+        return list.isEmpty() ? null : list.get(0);
+    }
+
+    public void voteTransaction(String reportId, String voterId, String voterRole, int value) {
+        if (value != 1 && value != -1) {
+            throw new IllegalArgumentException("Le vote doit être 1 ou -1.");
+        }
+        SQLiteDatabase db = getWritableDatabase();
+        db.beginTransaction();
+        try {
+            try (Cursor voteCursor = db.query(
+                    TABLE_VOTES,
+                    new String[]{"value"},
+                    "reportId = ? AND voterId = ?",
+                    new String[]{reportId, voterId},
+                    null, null, null)) {
+                if (voteCursor.moveToFirst()) {
+                    throw new IllegalStateException("Vous avez déjà voté pour ce signalement.");
+                }
+            }
+
+            int positiveVotes;
+            int negativeVotes;
+            String currentStatus;
+            try (Cursor reportCursor = db.query(
+                    TABLE_REPORTS,
+                    new String[]{"positiveVotes", "negativeVotes", "status"},
+                    "id = ?",
+                    new String[]{reportId},
+                    null, null, null)) {
+                if (!reportCursor.moveToFirst()) {
+                    throw new IllegalStateException("Signalement introuvable.");
+                }
+                positiveVotes = reportCursor.getInt(reportCursor.getColumnIndexOrThrow("positiveVotes"));
+                negativeVotes = reportCursor.getInt(reportCursor.getColumnIndexOrThrow("negativeVotes"));
+                currentStatus = reportCursor.getString(reportCursor.getColumnIndexOrThrow("status"));
+            }
+
+            if (value == 1) {
+                positiveVotes += 1;
+            } else {
+                negativeVotes += 1;
+            }
+
+            ContentValues voteValues = new ContentValues();
+            voteValues.put("reportId", reportId);
+            voteValues.put("voterId", voterId);
+            voteValues.put("voterRole", voterRole);
+            voteValues.put("value", value);
+            db.insertOrThrow(TABLE_VOTES, null, voteValues);
+
+            ContentValues updates = new ContentValues();
+            updates.put("positiveVotes", positiveVotes);
+            updates.put("negativeVotes", negativeVotes);
+            if (value == 1 && Constants.PENDING_VALIDATION.equals(currentStatus) && positiveVotes >= 3) {
+                updates.put("status", Constants.SUBMITTED_TO_ADMIN);
+            }
+            db.update(TABLE_REPORTS, updates, "id = ?", new String[]{reportId});
+
+            db.setTransactionSuccessful();
+            notifyDataChanged(Constants.REPORTS);
+        } finally {
+            db.endTransaction();
+        }
+    }
+
+    public void assignTechnician(String reportId, String technicianId) {
+        if (technicianId == null || technicianId.trim().isEmpty()) {
+            throw new IllegalArgumentException("Identifiant de technicien invalide.");
+        }
+        String cleanTechId = technicianId.trim();
+
+        SQLiteDatabase db = getWritableDatabase();
+        db.beginTransaction();
+        try {
+            User tech = getUserById(cleanTechId);
+            if (tech == null || !Constants.ROLE_TECHNICIAN.equals(tech.role)) {
+                throw new IllegalArgumentException("Identifiant de technicien invalide.");
+            }
+            Report report = getReport(reportId);
+            if (report == null) {
+                throw new IllegalStateException("Signalement introuvable.");
+            }
+            if (!Constants.SUBMITTED_TO_ADMIN.equals(report.status)) {
+                throw new IllegalStateException("Seul un signalement soumis peut être affecté.");
+            }
+            ContentValues values = new ContentValues();
+            values.put("technicianId", cleanTechId);
+            values.put("status", Constants.IN_PROGRESS);
+            db.update(TABLE_REPORTS, values, "id = ?", new String[]{reportId});
+
+            db.setTransactionSuccessful();
+            notifyDataChanged(Constants.REPORTS);
+        } finally {
+            db.endTransaction();
+        }
+    }
+
+    public void rejectReport(String reportId) {
+        SQLiteDatabase db = getWritableDatabase();
+        db.beginTransaction();
+        try {
+            Report report = getReport(reportId);
+            if (report == null) {
+                throw new IllegalStateException("Signalement introuvable.");
+            }
+            if (!Constants.SUBMITTED_TO_ADMIN.equals(report.status)) {
+                throw new IllegalStateException("Seul un signalement soumis peut être rejeté.");
+            }
+            ContentValues values = new ContentValues();
+            values.put("status", Constants.REJECTED);
+            values.putNull("technicianId");
+            db.update(TABLE_REPORTS, values, "id = ?", new String[]{reportId});
+
+            db.setTransactionSuccessful();
+            notifyDataChanged(Constants.REPORTS);
+        } finally {
+            db.endTransaction();
+        }
+    }
+
+    public void technicianFinished(String reportId, String currentTechnicianId) {
+        SQLiteDatabase db = getWritableDatabase();
+        db.beginTransaction();
+        try {
+            Report report = getReport(reportId);
+            if (report == null) {
+                throw new IllegalStateException("Signalement introuvable.");
+            }
+            if (!currentTechnicianId.equals(report.technicianId)) {
+                throw new SecurityException("Ce signalement ne vous est pas affecté.");
+            }
+            if (!Constants.IN_PROGRESS.equals(report.status)) {
+                throw new IllegalStateException("Ce signalement n'est pas en cours.");
+            }
+            ContentValues values = new ContentValues();
+            values.put("status", Constants.TO_CONFIRM);
+            db.update(TABLE_REPORTS, values, "id = ?", new String[]{reportId});
+
+            db.setTransactionSuccessful();
+            notifyDataChanged(Constants.REPORTS);
+        } finally {
+            db.endTransaction();
+        }
+    }
+
+    public void confirmResolution(String reportId) {
+        SQLiteDatabase db = getWritableDatabase();
+        db.beginTransaction();
+        try {
+            Report report = getReport(reportId);
+            if (report == null) {
+                throw new IllegalStateException("Signalement introuvable.");
+            }
+            if (!Constants.TO_CONFIRM.equals(report.status)) {
+                throw new IllegalStateException("Ce signalement n'est pas en attente de confirmation.");
+            }
+            ContentValues values = new ContentValues();
+            values.put("status", Constants.RESOLVED);
+            db.update(TABLE_REPORTS, values, "id = ?", new String[]{reportId});
+
+            db.setTransactionSuccessful();
+            notifyDataChanged(Constants.REPORTS);
+        } finally {
+            db.endTransaction();
+        }
+    }
+
+    // ==================== COMMENTAIRES ====================
+
+    public void addComment(String reportId, String authorId, String authorName, String text) {
+        if (text == null || text.trim().isEmpty()) {
+            throw new IllegalArgumentException("Le commentaire ne peut pas être vide.");
+        }
+        SQLiteDatabase db = getWritableDatabase();
+        db.beginTransaction();
+        try {
+            if (getReport(reportId) == null) {
+                throw new IllegalStateException("Signalement introuvable.");
+            }
+            ContentValues values = new ContentValues();
+            values.put("id", UUID.randomUUID().toString());
+            values.put("reportId", reportId);
+            values.put("authorId", authorId);
+            values.put("authorName", authorName);
+            values.put("text", text.trim());
+            values.put("createdAt", System.currentTimeMillis());
+            db.insertOrThrow(TABLE_COMMENTS, null, values);
+
+            db.setTransactionSuccessful();
+            notifyDataChanged(Constants.COMMENTS);
+        } finally {
+            db.endTransaction();
+        }
+    }
+
+    public List<Comment> getComments(String reportId) {
+        if (reportId == null) return new ArrayList<>();
+        SQLiteDatabase db = getReadableDatabase();
+        List<Comment> comments = new ArrayList<>();
+        try (Cursor cursor = db.query(
+                TABLE_COMMENTS,
+                new String[]{"id", "reportId", "authorId", "authorName", "text", "createdAt"},
+                "reportId = ?",
+                new String[]{reportId},
+                null, null, "createdAt ASC")) {
+            while (cursor.moveToNext()) {
+                comments.add(mapComment(cursor));
+            }
+        }
+        return comments;
+    }
+
+    // ==================== MAPPINGS ====================
+
+    private List<Report> queryReports(String selection, String[] selectionArgs, String orderBy) {
+        SQLiteDatabase db = getReadableDatabase();
+        List<Report> list = new ArrayList<>();
+        try (Cursor cursor = db.query(
+                TABLE_REPORTS,
+                null,
+                selection,
+                selectionArgs,
+                null, null, orderBy)) {
+            while (cursor.moveToNext()) {
+                list.add(mapReport(cursor));
+            }
+        }
+        return list;
+    }
+
+    private User mapUser(Cursor cursor) {
+        String id = cursor.getString(cursor.getColumnIndexOrThrow("id"));
+        String fullName = cursor.getString(cursor.getColumnIndexOrThrow("fullName"));
+        String email = cursor.getString(cursor.getColumnIndexOrThrow("email"));
+        String role = cursor.getString(cursor.getColumnIndexOrThrow("role"));
+        int instIdx = cursor.getColumnIndexOrThrow("institutionalId");
+        String institutionalId = cursor.isNull(instIdx) ? null : cursor.getString(instIdx);
+        boolean verified = cursor.getInt(cursor.getColumnIndexOrThrow("verified")) == 1;
+        return new User(id, fullName, email, role, institutionalId, verified);
+    }
+
+    private Report mapReport(Cursor cursor) {
+        Report report = new Report();
+        report.id = cursor.getString(cursor.getColumnIndexOrThrow("id"));
+        report.title = cursor.getString(cursor.getColumnIndexOrThrow("title"));
+        report.description = cursor.getString(cursor.getColumnIndexOrThrow("description"));
+        report.location = cursor.getString(cursor.getColumnIndexOrThrow("location"));
+        report.observedAt = cursor.getString(cursor.getColumnIndexOrThrow("observedAt"));
+        report.photoUrl = cursor.getString(cursor.getColumnIndexOrThrow("photoUrl"));
+        report.authorId = cursor.getString(cursor.getColumnIndexOrThrow("authorId"));
+        report.authorName = cursor.getString(cursor.getColumnIndexOrThrow("authorName"));
+        report.authorRole = cursor.getString(cursor.getColumnIndexOrThrow("authorRole"));
+        report.status = cursor.getString(cursor.getColumnIndexOrThrow("status"));
+        int techIdx = cursor.getColumnIndexOrThrow("technicianId");
+        report.technicianId = cursor.isNull(techIdx) ? null : cursor.getString(techIdx);
+        report.positiveVotes = cursor.getInt(cursor.getColumnIndexOrThrow("positiveVotes"));
+        report.negativeVotes = cursor.getInt(cursor.getColumnIndexOrThrow("negativeVotes"));
+        report.createdAt = new Date(cursor.getLong(cursor.getColumnIndexOrThrow("createdAt")));
+        return report;
+    }
+
+    private Comment mapComment(Cursor cursor) {
+        String id = cursor.getString(cursor.getColumnIndexOrThrow("id"));
+        String reportId = cursor.getString(cursor.getColumnIndexOrThrow("reportId"));
+        String authorId = cursor.getString(cursor.getColumnIndexOrThrow("authorId"));
+        String authorName = cursor.getString(cursor.getColumnIndexOrThrow("authorName"));
+        String text = cursor.getString(cursor.getColumnIndexOrThrow("text"));
+        Date createdAt = new Date(cursor.getLong(cursor.getColumnIndexOrThrow("createdAt")));
+        return new Comment(id, reportId, authorId, authorName, text, createdAt);
+    }
+}

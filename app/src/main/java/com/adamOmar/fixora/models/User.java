@@ -11,7 +11,17 @@ public class User {
     public User() { }
 
     public User(String fullName, String email, String role,
-                   String institutionalId, boolean verified) {
+                String institutionalId, boolean verified) {
+        this.fullName = fullName;
+        this.email = email;
+        this.role = role;
+        this.institutionalId = institutionalId;
+        this.verified = verified;
+    }
+
+    public User(String id, String fullName, String email, String role,
+                String institutionalId, boolean verified) {
+        this.id = id;
         this.fullName = fullName;
         this.email = email;
         this.role = role;

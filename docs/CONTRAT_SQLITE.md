@@ -1,6 +1,6 @@
 # Contrat SQLite de Fixora
 
-Ce contrat relie les activités Android d’Adam à la couche SQLite d’Omar. Les interfaces Java définissent les signatures utilisées par les écrans. Le schéma ci-dessous est la proposition à valider ensemble. [AuthData.java](../app/src/main/java/com/adamOmar/fixora/repositories/AuthData.java) · [ReportData.java](../app/src/main/java/com/adamOmar/fixora/repositories/ReportData.java)
+Ce contrat relie les activités Android d’Adam à la couche SQLite d’Omar. Les interfaces Java définissent les signatures utilisées par les écrans. Le schéma et les signatures ci-dessous sont intégrés et validés par les tests instrumentés de la branche `android-sqlite-ui`. [AuthData.java](../app/src/main/java/com/adamOmar/fixora/repositories/AuthData.java) · [ReportData.java](../app/src/main/java/com/adamOmar/fixora/repositories/ReportData.java)
 
 ```text
 Activités Java et layouts XML → AuthRepository et ReportRepository → DatabaseHelper → fixora.db
@@ -116,15 +116,27 @@ Normaliser l’e-mail avec `trim()` et `toLowerCase(Locale.ROOT)` et valider le 
 
 Au dépôt par un étudiant, le signalement commence en `PENDING_VALIDATION` avec un vote positif de l’auteur. Le troisième vote positif le fait passer à `SUBMITTED_TO_ADMIN`. Au dépôt par un enseignant, le signalement commence en `SUBMITTED_TO_ADMIN` avec zéro vote. Effectuer dans une transaction la création d’un rapport avec son éventuel premier vote, ainsi que l’enregistrement d’un vote avec ses compteurs et sa transition de statut. Le repository vérifie les autorisations à partir du profil de session et de l’état enregistré. Il renseigne le nom, le rôle et l’identifiant d’auteur à partir de ce profil.
 
-## Raccordement dans Android Studio
+## État du raccordement dans Android Studio
 
-1. Omar ajoute `DatabaseHelper` et adapte les classes existantes `AuthRepository` et `ReportRepository` pour implémenter les deux interfaces.
-2. Dans `FixoraApplication.onCreate`, créer une instance de `DatabaseHelper` et la transmettre aux deux repositories. Les constructeurs proposés sont `DatabaseHelper(Context context)`, `AuthRepository(Context context, DatabaseHelper databaseHelper)` et `ReportRepository(DatabaseHelper databaseHelper, AuthData auth)`.
-3. Affecter les deux nouvelles instances à `authRepository` et `reportRepository` à la place du relais temporaire `legacy/FirebaseData.java`.
-4. Exécuter les tests ci-dessous. Après validation de la version SQLite, retirer le relais, l’initialisation Firebase et les dépendances ou fichiers Firebase devenus inutiles.
-5. Pour une démonstration sur l’émulateur, Omar prépare des profils admin et technicien de test dans la même base, avec adresses institutionnelles et mots de passe hachés. Donner à l’admin la valeur `users.id` du technicien pour l’affectation manuelle.
+1. `DatabaseHelper` et les modèles sont intégrés dans leurs packages définitifs sous `app/src/main/java/com/adamOmar/fixora/`.
+2. `FixoraApplication` crée `DatabaseHelper`, `AuthRepository` et `ReportRepository`, puis les expose aux activités par `getAuthRepository()` et `getReportRepository()`.
+3. Les activités utilisent les interfaces `AuthData` et `ReportData`. Elles n’exécutent aucune requête SQL directe.
+4. Le relais historique Firebase, ses dépendances Gradle et sa configuration sont retirés. Aucun fichier `google-services.json` n’est requis.
+5. La base `fixora.db` contient les tables `users`, `reports`, `comments` et `votes`. Elle est créée localement au premier accès et persistée entre deux lancements.
+6. Les tests `SqliteRepositoryIntegrationTest` et `LoginRoleNavigationTest` vérifient le parcours métier et les redirections des quatre rôles sur un émulateur.
 
-SQLite conserve les données sur l’appareil. La démonstration des trois rôles se déroule sur la même installation. Les comptes et signalements déjà hébergés dans Firebase nécessiteraient un import distinct si l’équipe souhaite les retrouver dans SQLite.
+### Comptes locaux de démonstration
+
+| Rôle | Adresse | Mot de passe |
+| --- | --- | --- |
+| Administrateur | `admin@fsm.u-monastir.tn` | `Admin123!` |
+| Technicien | `technicien1@fsm.u-monastir.tn` | `Tech123!` |
+| Étudiant | `etudiant@fsm.u-monastir.tn` | `Student123!` |
+| Enseignant | `enseignant@fsm.u-monastir.tn` | `Teacher123!` |
+
+Les identifiants internes `tech_1` et `tech_2` désignent les deux techniciens initiaux. Ces comptes servent à la démonstration locale et ne doivent pas être utilisés comme comptes de production.
+
+SQLite conserve les données sur chaque appareil. Les données qui étaient hébergées dans Firebase ne sont pas importées automatiquement.
 
 ## Recette après intégration
 

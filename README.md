@@ -1,13 +1,40 @@
 # Fixora
 
-Fixora est une application Android en Java pour signaler les problèmes de maintenance à la Faculté des sciences de Monastir. Les étudiants et enseignants publient des signalements avec photo. L’administrateur affecte les interventions et confirme leur résolution après le passage du technicien.
+Fixora est une application Android en Java pour signaler les problèmes de maintenance de la Faculté des sciences de Monastir. Les étudiants et enseignants publient des signalements avec photo. L’administrateur vérifie les profils, affecte les interventions et confirme leur résolution après le passage du technicien.
 
-## Projet Android
+L’application fonctionne avec SQLite sur l’appareil. Une fois la base créée, la connexion, la publication, les commentaires, les votes et la gestion des interventions restent disponibles sans connexion Internet.
 
-La branche de travail `android-sqlite-ui` contient les écrans Android et les interfaces Java qui serviront au raccordement SQLite. La version actuelle utilise un relais Firebase pendant l’intégration de la base locale. [Branche Android](https://github.com/Mazougy/Fixora/tree/android-sqlite-ui)
+## Fonctionnalités
 
-- **Adam** travaille sur les activités Java, les interfaces XML et la navigation.
-- **Omar** travaille sur `DatabaseHelper`, l’authentification locale et les repositories SQLite. [Contrat SQLite](https://github.com/Mazougy/Fixora/blob/android-sqlite-ui/docs/CONTRAT_SQLITE.md)
+- Connexion et inscription locale avec mots de passe hachés en PBKDF2.
+- Redirection selon le rôle `student`, `teacher`, `admin` ou `technician`.
+- Fil des signalements, votes, photos, commentaires et détails.
+- Vérification des profils et affectation des interventions par l’administrateur.
+- Prise en charge puis clôture d’une intervention par le technicien affecté.
+- Restauration de la session et conservation des données après fermeture de l’application.
+
+## Architecture
+
+```text
+Activités Java + layouts XML
+        ↓
+AuthData / ReportData
+        ↓
+AuthRepository / ReportRepository
+        ↓
+DatabaseHelper
+        ↓
+fixora.db (SQLite locale)
+```
+
+Les activités appellent les repositories. Les requêtes SQL restent dans `DatabaseHelper`, et les repositories vérifient les autorisations et les règles métier. [Contrat SQLite](docs/CONTRAT_SQLITE.md)
+
+Les fichiers principaux de la couche locale se trouvent dans :
+
+- `app/src/main/java/com/adamOmar/fixora/database/DatabaseHelper.java`
+- `app/src/main/java/com/adamOmar/fixora/repositories/`
+- `app/src/main/java/com/adamOmar/fixora/utils/PasswordUtils.java`
+- `app/src/main/java/com/adamOmar/fixora/utils/SessionManager.java`
 
 ## Ouvrir le projet dans Android Studio
 
@@ -15,8 +42,35 @@ La branche de travail `android-sqlite-ui` contient les écrans Android et les in
 git clone --branch android-sqlite-ui https://github.com/Mazougy/Fixora.git
 ```
 
-1. Ouvrir le dossier `Fixora` dans Android Studio avec le SDK Android 37 et un JDK 25 pour Gradle.
-2. Tant que le relais Firebase est actif, placer le fichier `google-services.json` du projet Firebase de développement dans `app/`. L’identifiant de l’application Android est `com.adamOmar.fixora`.
-3. Synchroniser Gradle puis lancer le module `app` sur un appareil ou un émulateur Android 8.1 ou plus récent.
+1. Ouvrir le dossier `Fixora` dans Android Studio avec le SDK Android 37 et le JDK 25.
+2. Synchroniser Gradle puis lancer le module `app` sur un appareil ou un émulateur Android 8.1 ou plus récent.
+3. Aucun fichier Firebase ni `google-services.json` n’est nécessaire.
 
-La présentation suit le parcours d’un signalement et le partage du travail entre les deux membres. [Trame de présentation](https://github.com/Mazougy/Fixora/blob/android-sqlite-ui/docs/PRESENTATION.md)
+## Compiler et tester
+
+```bash
+./gradlew :app:assembleDebug :app:lintDebug :app:assembleDebugAndroidTest
+./gradlew :app:connectedDebugAndroidTest
+```
+
+Les tests instrumentés couvrent l’inscription, la connexion, le refus d’un mauvais mot de passe, les redirections par rôle, les signalements, les commentaires, les votes, l’administration, le technicien et la persistance après réouverture de SQLite.
+
+## Comptes de démonstration
+
+Ces comptes sont créés uniquement lors de la première création de la base locale.
+
+| Rôle | Adresse | Mot de passe |
+| --- | --- | --- |
+| Administrateur | `admin@fsm.u-monastir.tn` | `Admin123!` |
+| Technicien | `technicien1@fsm.u-monastir.tn` | `Tech123!` |
+| Étudiant | `etudiant@fsm.u-monastir.tn` | `Student123!` |
+| Enseignant | `enseignant@fsm.u-monastir.tn` | `Teacher123!` |
+
+Pour repartir d’une base vide sur un appareil de développement, désinstaller puis réinstaller l’application. La base est locale à chaque appareil et n’est pas synchronisée entre plusieurs téléphones.
+
+## Répartition du travail
+
+- **Adam** : activités Java, layouts XML, navigation, intégration des repositories et validation de l’interface.
+- **Omar** : schéma SQLite, `DatabaseHelper`, authentification locale, opérations CRUD et règles métier des repositories.
+
+Le dossier [`BD/`](BD/README_INTEGRATION.txt) conserve la note de transmission fournie par Omar. La présentation du projet est dans [docs/PRESENTATION.md](docs/PRESENTATION.md).

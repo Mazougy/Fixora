@@ -2,22 +2,28 @@ package com.adamOmar.fixora;
 
 import android.app.Application;
 
-import com.adamOmar.fixora.legacy.FirebaseData;
+import com.adamOmar.fixora.database.DatabaseHelper;
 import com.adamOmar.fixora.repositories.AuthData;
+import com.adamOmar.fixora.repositories.AuthRepository;
 import com.adamOmar.fixora.repositories.ReportData;
-import com.google.firebase.FirebaseApp;
+import com.adamOmar.fixora.repositories.ReportRepository;
 
 public class FixoraApplication extends Application {
+
+    private DatabaseHelper databaseHelper;
     private AuthData authRepository;
     private ReportData reportRepository;
 
     @Override
     public void onCreate() {
         super.onCreate();
-        FirebaseApp.initializeApp(this);
-        FirebaseData legacyData = new FirebaseData();
-        authRepository = legacyData;
-        reportRepository = legacyData;
+        databaseHelper = new DatabaseHelper(this);
+        authRepository = new AuthRepository(this, databaseHelper);
+        reportRepository = new ReportRepository(databaseHelper, authRepository);
+    }
+
+    public DatabaseHelper getDatabaseHelper() {
+        return databaseHelper;
     }
 
     public AuthData getAuthRepository() {

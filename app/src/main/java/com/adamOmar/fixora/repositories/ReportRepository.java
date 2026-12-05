@@ -1,135 +1,149 @@
 package com.adamOmar.fixora.repositories;
 
+import com.adamOmar.fixora.database.DatabaseHelper;
+import com.adamOmar.fixora.models.Comment;
 import com.adamOmar.fixora.models.Report;
+import com.adamOmar.fixora.models.User;
 import com.adamOmar.fixora.utils.Constants;
-import com.google.android.gms.tasks.Task;
-import com.google.firebase.firestore.DocumentReference;
-import com.google.firebase.firestore.FirebaseFirestore;
-import com.google.firebase.firestore.FieldValue;
-import com.google.firebase.firestore.SetOptions;
-import com.google.firebase.firestore.Transaction;
-import java.util.HashMap;
-import java.util.Map;
 
-public class ReportRepository {
-    private final FirebaseFirestore db = FirebaseFirestore.getInstance();
+import java.util.List;
 
-    public Task<Void> createReport(Report report) {
-        DocumentReference reportRef = db.collection(Constants.REPORTS).document();
-        report.id = reportRef.getId();
-        boolean isStudent = Constants.ROLE_STUDENT.equals(report.authorRole);
-        report.status = isStudent ? Constants.PENDING_VALIDATION : Constants.SUBMITTED_TO_ADMIN;
-        report.positiveVotes = isStudent ? 1 : 0; // vote positif initial de l'étudiant
-        report.negativeVotes = 0;
+/**
+ * Implémentation SQLite de ReportData.
+ */
+public class ReportRepository implements ReportData {
 
-        Map<String, Object> data = new HashMap<>();
-        data.put("title", report.title);
-        data.put("description", report.description);
-        data.put("location", report.location);
-        data.put("observedAt", report.observedAt);
-        data.put("photoUrl", report.photoUrl != null ? report.photoUrl : "");
-        data.put("authorId", report.authorId);
-        data.put("authorName", report.authorName);
-        data.put("authorRole", report.authorRole);
-        data.put("status", report.status);
-        data.put("technicianId", "");
-        data.put("positiveVotes", report.positiveVotes);
-        data.put("negativeVotes", 0);
-        data.put("createdAt", FieldValue.serverTimestamp());
+    private final DatabaseHelper databaseHelper;
+    private final AuthData auth;
 
-        return db.runTransaction(transaction -> {
-            transaction.set(reportRef, data);
-            if (isStudent) {
-                DocumentReference voteRef = reportRef.collection(Constants.VOTES)
-                        .document(report.authorId);
-                Map<String, Object> vote = new HashMap<>();
-                vote.put("value", 1);
-                vote.put("voterRole", report.authorRole);
-                transaction.set(voteRef, vote);
-            }
-            return null;
-        });
+    public ReportRepository(DatabaseHelper databaseHelper, AuthData auth) {
+        this.databaseHelper = databaseHelper;
+        this.auth = auth;
     }
 
-    // Un compte ne peut voter qu'une seule fois pour un signalement.
-    public Task<Void> vote(String reportId, String uid, String role, int value) {
-        if (value != 1 && value != -1) {
-            throw new IllegalArgumentException("Le vote doit être 1 ou -1");
+    @Override
+    public List<Report> getReports() {
+        requireAuthenticatedUser();
+        return databaseHelper.getReports();
+    }
+
+    @Override
+    public List<Report> getReportsByAuthor(String authorId) {
+        requireAuthenticatedUser();
+        return databaseHelper.getReportsByAuthor(authorId);
+    }
+
+    @Override
+    public List<Report> getReportsForAdmin() {
+        requireRole(Constants.ROLE_ADMIN);
+        return databaseHelper.getReportsForAdmin();
+    }
+
+    @Override
+    public List<Report> getReportsForTechnician(String technicianId) {
+        User currentUser = requireRole(Constants.ROLE_TECHNICIAN);
+        if (!currentUser.id.equals(technicianId)) {
+            throw new SecurityException("Accès refusé aux interventions d'un autre technicien.");
         }
-        DocumentReference reportRef = db.collection(Constants.REPORTS).document(reportId);
-        DocumentReference voteRef = reportRef.collection(Constants.VOTES).document(uid);
-        return db.runTransaction(transaction -> {
-            if (transaction.get(voteRef).exists()) {
-                throw new IllegalStateException("Vous avez déjà voté pour ce signalement.");
-            }
-            com.google.firebase.firestore.DocumentSnapshot snapshot = transaction.get(reportRef);
-            if (!snapshot.exists()) throw new IllegalStateException("Signalement introuvable.");
-            long positive = snapshot.getLong("positiveVotes") == null ? 0 : snapshot.getLong("positiveVotes");
-            long negative = snapshot.getLong("negativeVotes") == null ? 0 : snapshot.getLong("negativeVotes");
-            positive += value == 1 ? 1 : 0;
-            negative += value == -1 ? 1 : 0;
-
-            Map<String, Object> voteData = new HashMap<>();
-            voteData.put("value", value);
-            voteData.put("voterRole", role);
-            transaction.set(voteRef, voteData);
-
-            Map<String, Object> updates = new HashMap<>();
-            updates.put("positiveVotes", positive);
-            updates.put("negativeVotes", negative);
-            String status = snapshot.getString("status");
-            if (value == 1 && Constants.PENDING_VALIDATION.equals(status) && positive >= 3) {
-                updates.put("status", Constants.SUBMITTED_TO_ADMIN);
-            }
-            transaction.update(reportRef, updates);
-            return null;
-        });
+        return databaseHelper.getReportsForTechnician(currentUser.id);
     }
 
-    public Task<Void> addComment(String reportId, String uid, String name, String text) {
-        Map<String, Object> comment = new HashMap<>();
-        comment.put("authorId", uid);
-        comment.put("authorName", name);
-        comment.put("text", text);
-        comment.put("createdAt", FieldValue.serverTimestamp());
-        return db.collection(Constants.REPORTS).document(reportId)
-                .collection(Constants.COMMENTS).add(comment).continueWith(task -> {
-                    if (!task.isSuccessful()) throw task.getException();
-                    return null;
-                });
+    @Override
+    public Report getReport(String reportId) {
+        requireAuthenticatedUser();
+        return databaseHelper.getReport(reportId);
     }
 
-    public Task<Void> rejectReport(String reportId) {
-        return db.collection(Constants.REPORTS).document(reportId)
-                .update("status", Constants.REJECTED);
+    @Override
+    public List<Comment> getComments(String reportId) {
+        requireAuthenticatedUser();
+        return databaseHelper.getComments(reportId);
     }
 
-    public Task<Void> assignTechnician(String reportId, String technicianUid) {
-        String cleanUid = technicianUid.trim();
-        return db.collection(Constants.USERS).document(cleanUid).get().continueWithTask(task -> {
-            if (!task.isSuccessful()) throw task.getException();
-            if (!task.getResult().exists() ||
-                    !Constants.ROLE_TECHNICIAN.equals(task.getResult().getString("role"))) {
-                throw new IllegalArgumentException("Cet UID ne correspond pas à un technicien.");
-            }
-            Map<String, Object> updates = new HashMap<>();
-            updates.put("technicianId", cleanUid);
-            updates.put("status", Constants.IN_PROGRESS);
-            return db.collection(Constants.REPORTS).document(reportId).update(updates);
-        });
+    @Override
+    public void createReport(Report report) {
+        User currentUser = requireAuthenticatedUser();
+        if (!Constants.ROLE_STUDENT.equals(currentUser.role)
+                && !Constants.ROLE_TEACHER.equals(currentUser.role)) {
+            throw new SecurityException("Ce profil ne peut pas publier de signalement.");
+        }
+        if (!currentUser.verified) {
+            throw new SecurityException("Votre profil doit être vérifié par l'administration avant de publier.");
+        }
+        if (report == null
+                || isBlank(report.title)
+                || isBlank(report.description)
+                || isBlank(report.location)
+                || isBlank(report.observedAt)) {
+            throw new IllegalArgumentException("Tous les champs du signalement sont obligatoires.");
+        }
+
+        report.authorId = currentUser.id;
+        report.authorName = currentUser.fullName;
+        report.authorRole = currentUser.role;
+        databaseHelper.createReportTransaction(report);
     }
 
-    public Task<Void> technicianFinished(String reportId) {
-        return db.collection(Constants.REPORTS).document(reportId)
-                .update("status", Constants.TO_CONFIRM);
+    @Override
+    public void addComment(String reportId, String uid, String name, String text) {
+        User currentUser = requireAuthenticatedUser();
+        if (isBlank(text)) {
+            throw new IllegalArgumentException("Le commentaire ne peut pas être vide.");
+        }
+        databaseHelper.addComment(reportId, currentUser.id, currentUser.fullName, text);
     }
 
-    public Task<Void> confirmResolution(String reportId) {
-        return db.collection(Constants.REPORTS).document(reportId)
-                .update("status", Constants.RESOLVED);
+    @Override
+    public void vote(String reportId, String uid, String role, int value) {
+        User currentUser = requireAuthenticatedUser();
+        if (!Constants.ROLE_STUDENT.equals(currentUser.role)
+                && !Constants.ROLE_TEACHER.equals(currentUser.role)) {
+            throw new SecurityException("Seuls les étudiants et enseignants peuvent voter.");
+        }
+        databaseHelper.voteTransaction(reportId, currentUser.id, currentUser.role, value);
     }
 
-    public Task<Void> verifyUser(String uid) {
-        return db.collection(Constants.USERS).document(uid).update("verified", true);
+    @Override
+    public void assignTechnician(String reportId, String technicianId) {
+        requireRole(Constants.ROLE_ADMIN);
+        databaseHelper.assignTechnician(reportId, technicianId);
+    }
+
+    @Override
+    public void rejectReport(String reportId) {
+        requireRole(Constants.ROLE_ADMIN);
+        databaseHelper.rejectReport(reportId);
+    }
+
+    @Override
+    public void technicianFinished(String reportId) {
+        User technician = requireRole(Constants.ROLE_TECHNICIAN);
+        databaseHelper.technicianFinished(reportId, technician.id);
+    }
+
+    @Override
+    public void confirmResolution(String reportId) {
+        requireRole(Constants.ROLE_ADMIN);
+        databaseHelper.confirmResolution(reportId);
+    }
+
+    private User requireAuthenticatedUser() {
+        User currentUser = auth.getCurrentUser();
+        if (currentUser == null) {
+            throw new SecurityException("Session expirée, veuillez vous reconnecter.");
+        }
+        return currentUser;
+    }
+
+    private User requireRole(String expectedRole) {
+        User currentUser = requireAuthenticatedUser();
+        if (!expectedRole.equals(currentUser.role)) {
+            throw new SecurityException("Accès refusé : rôle " + expectedRole + " requis.");
+        }
+        return currentUser;
+    }
+
+    private static boolean isBlank(String value) {
+        return value == null || value.trim().isEmpty();
     }
 }

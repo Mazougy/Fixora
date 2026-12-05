@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fixora_report_action_score_value">%1$d</string>
+    <string name="fixora_report_action_score">Score: %1$d</string>
+    <string name="fixora_report_action_view_comments">View comments</string>
+    <string name="fixora_report_action_comments_total">Comments (%1$d)</string>
+</resources>

@@ -1,10 +1,12 @@
 package com.adamOmar.fixora.repositories;
 
 import com.adamOmar.fixora.database.DatabaseHelper;
+import com.adamOmar.fixora.R;
 import com.adamOmar.fixora.models.Comment;
 import com.adamOmar.fixora.models.Report;
 import com.adamOmar.fixora.models.User;
 import com.adamOmar.fixora.utils.Constants;
+import com.adamOmar.fixora.utils.UserFacingException;
 
 import java.util.List;
 
@@ -43,7 +45,7 @@ public class ReportRepository implements ReportData {
     public List<Report> getReportsForTechnician(String technicianId) {
         User currentUser = requireRole(Constants.ROLE_TECHNICIAN);
         if (!currentUser.id.equals(technicianId)) {
-            throw new SecurityException("Accès refusé aux interventions d'un autre technicien.");
+            throw UserFacingException.security(R.string.ui_technician_assignments_only);
         }
         return databaseHelper.getReportsForTechnician(currentUser.id);
     }
@@ -65,17 +67,17 @@ public class ReportRepository implements ReportData {
         User currentUser = requireAuthenticatedUser();
         if (!Constants.ROLE_STUDENT.equals(currentUser.role)
                 && !Constants.ROLE_TEACHER.equals(currentUser.role)) {
-            throw new SecurityException("Ce profil ne peut pas publier de signalement.");
+            throw UserFacingException.security(R.string.ui_publish_roles_only);
         }
         if (!currentUser.verified) {
-            throw new SecurityException("Votre profil doit être vérifié par l'administration avant de publier.");
+            throw UserFacingException.security(R.string.ui_verification_required);
         }
         if (report == null
                 || isBlank(report.title)
                 || isBlank(report.description)
                 || isBlank(report.location)
                 || isBlank(report.observedAt)) {
-            throw new IllegalArgumentException("Tous les champs du signalement sont obligatoires.");
+            throw UserFacingException.argument(R.string.ui_report_fields_required);
         }
 
         report.authorId = currentUser.id;
@@ -88,7 +90,7 @@ public class ReportRepository implements ReportData {
     public void addComment(String reportId, String uid, String name, String text) {
         User currentUser = requireAuthenticatedUser();
         if (isBlank(text)) {
-            throw new IllegalArgumentException("Le commentaire ne peut pas être vide.");
+            throw UserFacingException.argument(R.string.ui_comment_required);
         }
         databaseHelper.addComment(reportId, currentUser.id, currentUser.fullName, text);
     }
@@ -98,7 +100,7 @@ public class ReportRepository implements ReportData {
         User currentUser = requireAuthenticatedUser();
         if (!Constants.ROLE_STUDENT.equals(currentUser.role)
                 && !Constants.ROLE_TEACHER.equals(currentUser.role)) {
-            throw new SecurityException("Seuls les étudiants et enseignants peuvent voter.");
+            throw UserFacingException.security(R.string.ui_vote_roles_only);
         }
         databaseHelper.voteTransaction(reportId, currentUser.id, currentUser.role, value);
     }
@@ -127,10 +129,16 @@ public class ReportRepository implements ReportData {
         databaseHelper.confirmResolution(reportId);
     }
 
+    @Override
+    public void reopenResolution(String reportId) {
+        requireRole(Constants.ROLE_ADMIN);
+        databaseHelper.reopenResolution(reportId);
+    }
+
     private User requireAuthenticatedUser() {
         User currentUser = auth.getCurrentUser();
         if (currentUser == null) {
-            throw new SecurityException("Session expirée, veuillez vous reconnecter.");
+            throw UserFacingException.security(R.string.ui_session_expired);
         }
         return currentUser;
     }
@@ -138,7 +146,7 @@ public class ReportRepository implements ReportData {
     private User requireRole(String expectedRole) {
         User currentUser = requireAuthenticatedUser();
         if (!expectedRole.equals(currentUser.role)) {
-            throw new SecurityException("Accès refusé : rôle " + expectedRole + " requis.");
+            throw UserFacingException.security(R.string.ui_role_required);
         }
         return currentUser;
     }

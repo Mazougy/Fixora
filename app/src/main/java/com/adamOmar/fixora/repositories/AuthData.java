@@ -10,5 +10,11 @@ public interface AuthData {
     User getCurrentUser();
     void logout();
     List<User> getUnverifiedUsers();
+    List<User> getUsersForAdmin();
+    List<User> getTechniciansForAdmin();
+    User getPublicUser(String userId);
+    void updateProfile(String userId, String fullName, String email);
     void verifyUser(String userId);
+    void rejectUser(String userId);
+    void promoteToTechnician(String userId);
 }

@@ -15,6 +15,7 @@ import androidx.core.view.WindowInsetsCompat;
 
 import com.adamOmar.fixora.repositories.AuthData;
 import com.adamOmar.fixora.repositories.ReportData;
+import com.adamOmar.fixora.utils.UserFacingException;
 
 import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutorService;
@@ -84,8 +85,15 @@ public abstract class DataActivity extends AppCompatActivity {
     }
 
     protected void showError(Exception error) {
-        String message = error.getLocalizedMessage();
-        if (message == null || message.trim().isEmpty()) message = getString(R.string.ui_error_generic);
+        String message;
+        if (error instanceof UserFacingException.Localized) {
+            message = getString(((UserFacingException.Localized) error).getMessageResource());
+        } else {
+            message = error.getLocalizedMessage();
+            if (message == null || message.trim().isEmpty()) {
+                message = getString(R.string.ui_error_generic);
+            }
+        }
         Toast.makeText(this, message, Toast.LENGTH_LONG).show();
     }
 

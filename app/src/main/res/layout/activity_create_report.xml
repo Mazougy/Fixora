@@ -109,7 +109,12 @@
                         style="@style/Widget.Fixora.FormEditText"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:inputType="text" />
+                        android:clickable="true"
+                        android:cursorVisible="false"
+                        android:drawableEnd="@drawable/ic_fixora_calendar"
+                        android:drawablePadding="8dp"
+                        android:focusable="false"
+                        android:inputType="none" />
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <Button
@@ -119,6 +124,16 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/fixora_form_section_gap"
                     android:text="@string/fixora_choose_photo" />
+
+                <Button
+                    android:id="@+id/btnRemovePhoto"
+                    style="@style/Widget.Fixora.Button.Text"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="end"
+                    android:text="@string/fixora_remove_photo"
+                    android:textColor="@color/fixora_error"
+                    android:visibility="gone" />
 
                 <ImageView
                     android:id="@+id/imagePreview"

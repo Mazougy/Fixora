@@ -3,8 +3,9 @@ package com.adamOmar.fixora;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.View;
-import android.widget.EditText;
+import android.widget.ArrayAdapter;
 import android.widget.LinearLayout;
+import android.widget.Spinner;
 import android.widget.TextView;
 
 import androidx.annotation.StringRes;
@@ -13,16 +14,20 @@ import com.adamOmar.fixora.models.Report;
 import com.adamOmar.fixora.models.User;
 import com.adamOmar.fixora.utils.Constants;
 import com.adamOmar.fixora.utils.ReportUi;
+import com.adamOmar.fixora.utils.UserUi;
 
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.concurrent.Callable;
 
 public class AdminActivity extends DataActivity {
-    private final Set<String> verifyingUserIds = new HashSet<>();
+    private final Set<String> managingUserIds = new HashSet<>();
     private final Set<String> updatingReportIds = new HashSet<>();
     private LinearLayout usersContainer;
     private LinearLayout reportsContainer;
+    private List<User> technicians = new ArrayList<>();
     private boolean adminAuthorized;
 
     @Override
@@ -52,8 +57,8 @@ public class AdminActivity extends DataActivity {
                 return;
             }
             adminAuthorized = true;
-            loadUnverifiedUsers();
-            loadReports();
+            loadUsers();
+            prepareReports(reportsLoading);
         }, error -> {
             if (usersLoading.getParent() == usersContainer) {
                 usersLoading.setText(R.string.admin_technician_message_session_error);
@@ -62,16 +67,12 @@ public class AdminActivity extends DataActivity {
         });
     }
 
-    private void loadUnverifiedUsers() {
+    private void loadUsers() {
         TextView loading = showState(usersContainer, R.string.admin_technician_message_loading);
-        runData(() -> auth().getUnverifiedUsers(), users -> {
+        runData(() -> auth().getUsersForAdmin(), users -> {
             if (loading.getParent() != usersContainer) return;
             usersContainer.removeAllViews();
-            for (User user : users) {
-                boolean studentOrTeacher = Constants.ROLE_STUDENT.equals(user.role)
-                        || Constants.ROLE_TEACHER.equals(user.role);
-                if (!user.verified && studentOrTeacher) addUserRow(user);
-            }
+            for (User user : users) addUserRow(user);
             if (usersContainer.getChildCount() == 0) {
                 showState(usersContainer, R.string.admin_message_empty_users);
             }
@@ -86,45 +87,80 @@ public class AdminActivity extends DataActivity {
         View row = getLayoutInflater().inflate(R.layout.item_admin_user, usersContainer, false);
         TextView name = row.findViewById(R.id.txtAdminUserName);
         TextView info = row.findViewById(R.id.txtAdminUserInfo);
+        TextView verification = row.findViewById(R.id.txtAdminUserVerification);
         View verify = row.findViewById(R.id.btnVerifyUser);
+        View reject = row.findViewById(R.id.btnRejectUser);
+        View promote = row.findViewById(R.id.btnPromoteTechnician);
 
         name.setText(TextUtils.isEmpty(user.fullName)
                 ? getString(R.string.admin_message_unnamed_user) : user.fullName);
         String role = getString(ReportUi.roleLabel(user.role));
-        info.setText(TextUtils.isEmpty(user.institutionalId) ? role
-                : getString(R.string.admin_message_user_info, role, user.institutionalId));
-        verify.setEnabled(!verifyingUserIds.contains(user.id));
-        verify.setOnClickListener(view -> verifyUser(user.id, row, verify));
+        info.setText(getString(R.string.admin_message_user_info, role,
+                TextUtils.isEmpty(user.email) ? "-" : user.email,
+                TextUtils.isEmpty(user.institutionalId) ? "-" : user.institutionalId));
+        UserUi.bindVerification(verification, user);
+
+        boolean pending = Constants.VERIFICATION_PENDING.equals(user.verificationStatus);
+        boolean rejected = Constants.VERIFICATION_REJECTED.equals(user.verificationStatus);
+        boolean studentOrTeacher = Constants.ROLE_STUDENT.equals(user.role)
+                || Constants.ROLE_TEACHER.equals(user.role);
+        verify.setVisibility((pending || rejected) ? View.VISIBLE : View.GONE);
+        reject.setVisibility(pending ? View.VISIBLE : View.GONE);
+        promote.setVisibility(user.verified && studentOrTeacher ? View.VISIBLE : View.GONE);
+
+        View[] actions = {verify, reject, promote};
+        setActionsEnabled(actions, !managingUserIds.contains(user.id));
+        verify.setOnClickListener(view -> manageUser(user.id, row, actions, () -> {
+            auth().verifyUser(user.id);
+            return null;
+        }, R.string.admin_message_user_verified));
+        reject.setOnClickListener(view -> manageUser(user.id, row, actions, () -> {
+            auth().rejectUser(user.id);
+            return null;
+        }, R.string.admin_message_user_rejected));
+        promote.setOnClickListener(view -> manageUser(user.id, row, actions, () -> {
+            auth().promoteToTechnician(user.id);
+            return null;
+        }, R.string.admin_message_user_promoted));
         usersContainer.addView(row);
     }
 
-    private void verifyUser(String userId, View row, View verify) {
-        if (!adminAuthorized || row.getParent() != usersContainer || !verifyingUserIds.add(userId)) {
+    private void manageUser(String userId, View row, View[] actions, Callable<Void> write,
+                            @StringRes int successMessage) {
+        if (!adminAuthorized || row.getParent() != usersContainer
+                || !managingUserIds.add(userId)) {
             return;
         }
-        verify.setEnabled(false);
-        runData(() -> {
-            auth().verifyUser(userId);
-            return null;
-        }, unused -> {
-            verifyingUserIds.remove(userId);
+        setActionsEnabled(actions, false);
+        runData(write, unused -> {
+            managingUserIds.remove(userId);
             if (!adminAuthorized) return;
-            message(R.string.admin_message_user_verified);
-            loadUnverifiedUsers();
+            message(successMessage);
+            loadUsers();
         }, error -> {
-            verifyingUserIds.remove(userId);
+            managingUserIds.remove(userId);
             if (!adminAuthorized) return;
             if (row.getParent() == usersContainer) {
-                verify.setEnabled(true);
+                setActionsEnabled(actions, true);
             } else {
-                loadUnverifiedUsers();
+                loadUsers();
             }
             showError(error);
         });
     }
 
-    private void loadReports() {
-        TextView loading = showState(reportsContainer, R.string.admin_technician_message_loading);
+    private void prepareReports(TextView loading) {
+        runData(() -> auth().getTechniciansForAdmin(), list -> {
+            technicians = list;
+            loadReports(loading);
+        }, error -> {
+            if (loading.getParent() == reportsContainer) {
+                loading.setText(R.string.admin_message_technicians_error);
+            }
+        });
+    }
+
+    private void loadReports(TextView loading) {
         runData(() -> reports().getReportsForAdmin(), reports -> {
             if (loading.getParent() != reportsContainer) return;
             if (reports.isEmpty()) {
@@ -144,10 +180,11 @@ public class AdminActivity extends DataActivity {
         View row = getLayoutInflater().inflate(R.layout.item_admin_report, reportsContainer, false);
         TextView title = row.findViewById(R.id.txtAdminReportTitle);
         TextView location = row.findViewById(R.id.txtAdminReportLocation);
-        EditText technicianIdInput = row.findViewById(R.id.editTechnicianId);
+        Spinner technicianSpinner = row.findViewById(R.id.spinnerTechnician);
         View assign = row.findViewById(R.id.btnAssignTechnician);
         View reject = row.findViewById(R.id.btnRejectReport);
         View confirm = row.findViewById(R.id.btnConfirmResolution);
+        View reopen = row.findViewById(R.id.btnReopenResolution);
 
         title.setText(TextUtils.isEmpty(report.title)
                 ? getString(R.string.admin_technician_message_untitled_report) : report.title);
@@ -157,23 +194,36 @@ public class AdminActivity extends DataActivity {
         ReportUi.bindStatus(row.findViewById(R.id.txtAdminReportStatus), report.status);
         row.findViewById(R.id.btnAdminDetails).setOnClickListener(view -> openReport(report.id));
 
+        List<String> technicianNames = new ArrayList<>();
+        for (User technician : technicians) {
+            technicianNames.add(technician.fullName + " · " + technician.email);
+        }
+        ArrayAdapter<String> spinnerAdapter = new ArrayAdapter<>(
+                this, android.R.layout.simple_spinner_item, technicianNames);
+        spinnerAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        technicianSpinner.setAdapter(spinnerAdapter);
+
         boolean submitted = Constants.SUBMITTED_TO_ADMIN.equals(report.status);
         boolean toConfirm = Constants.TO_CONFIRM.equals(report.status);
         int assignmentVisibility = submitted ? View.VISIBLE : View.GONE;
-        technicianIdInput.setVisibility(assignmentVisibility);
+        technicianSpinner.setVisibility(assignmentVisibility);
         assign.setVisibility(assignmentVisibility);
         reject.setVisibility(assignmentVisibility);
         confirm.setVisibility(toConfirm ? View.VISIBLE : View.GONE);
-        View[] actions = {technicianIdInput, assign, reject, confirm};
+        reopen.setVisibility(toConfirm ? View.VISIBLE : View.GONE);
+        assign.setEnabled(submitted && !technicians.isEmpty());
+        View[] actions = {technicianSpinner, assign, reject, confirm, reopen};
         setActionsEnabled(actions, !updatingReportIds.contains(report.id));
+        if (submitted && technicians.isEmpty()) assign.setEnabled(false);
 
         if (submitted) {
             assign.setOnClickListener(view -> {
-                String technicianId = technicianIdInput.getText().toString().trim();
-                if (technicianId.isEmpty()) {
-                    technicianIdInput.setError(getString(R.string.admin_message_technician_id_required));
+                int position = technicianSpinner.getSelectedItemPosition();
+                if (position < 0 || position >= technicians.size()) {
+                    message(R.string.admin_message_technician_required);
                     return;
                 }
+                String technicianId = technicians.get(position).id;
                 writeReport(report.id, row, actions, () -> {
                     reports().assignTechnician(report.id, technicianId);
                     return null;
@@ -188,6 +238,10 @@ public class AdminActivity extends DataActivity {
                 reports().confirmResolution(report.id);
                 return null;
             }, R.string.admin_message_resolution_confirmed));
+            reopen.setOnClickListener(view -> writeReport(report.id, row, actions, () -> {
+                reports().reopenResolution(report.id);
+                return null;
+            }, R.string.admin_message_resolution_reopened));
         }
 
         reportsContainer.addView(row);
@@ -203,14 +257,16 @@ public class AdminActivity extends DataActivity {
             updatingReportIds.remove(reportId);
             if (!adminAuthorized) return;
             message(successMessage);
-            loadReports();
+            TextView loading = showState(reportsContainer, R.string.admin_technician_message_loading);
+            loadReports(loading);
         }, error -> {
             updatingReportIds.remove(reportId);
             if (!adminAuthorized) return;
             if (row.getParent() == reportsContainer) {
                 setActionsEnabled(actions, true);
             } else {
-                loadReports();
+                TextView loading = showState(reportsContainer, R.string.admin_technician_message_loading);
+                loadReports(loading);
             }
             showError(error);
         });

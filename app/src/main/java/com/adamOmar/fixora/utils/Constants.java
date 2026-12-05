@@ -19,4 +19,8 @@ public final class Constants {
     public static final String TO_CONFIRM = "TO_CONFIRM";
     public static final String RESOLVED = "RESOLVED";
     public static final String REJECTED = "REJECTED";
+
+    public static final String VERIFICATION_PENDING = "PENDING";
+    public static final String VERIFICATION_VERIFIED = "VERIFIED";
+    public static final String VERIFICATION_REJECTED = "REJECTED";
 }

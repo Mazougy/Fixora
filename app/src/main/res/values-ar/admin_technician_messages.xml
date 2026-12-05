@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="admin_technician_message_loading">جارٍ التحميل…</string>
+    <string name="admin_technician_message_session_error">تعذر التحقق من جلستك.</string>
+    <string name="admin_technician_message_untitled_report">إبلاغ بدون عنوان</string>
+    <string name="admin_technician_message_missing_location">غير محدد</string>
+    <string name="admin_technician_message_report_location">المكان: %1$s</string>
+    <string name="admin_message_access_denied">هذا الفضاء مخصص للمسؤولين.</string>
+    <string name="admin_message_empty_users">لا توجد حسابات للإدارة.</string>
+    <string name="admin_message_users_error">تعذر تحميل الحسابات.</string>
+    <string name="admin_message_unnamed_user">حساب بدون اسم</string>
+    <string name="admin_message_user_info">%1$s · %2$s · رقم %3$s</string>
+    <string name="admin_message_user_verified">تم التحقق من الحساب.</string>
+    <string name="admin_message_empty_reports">لا توجد إبلاغات للتكليف أو التحقق.</string>
+    <string name="admin_message_reports_error">تعذر تحميل الإبلاغات.</string>
+    <string name="admin_message_technician_id_required">أدخل معرف التقني.</string>
+    <string name="admin_message_report_assigned">تم تكليف التقني.</string>
+    <string name="admin_message_report_rejected">تم رفض الإبلاغ.</string>
+    <string name="admin_message_resolution_confirmed">تم تأكيد الحل.</string>
+    <string name="technician_message_access_denied">هذا الفضاء مخصص للتقنيين.</string>
+    <string name="technician_message_empty_tasks">لا توجد مهام مسندة حالياً.</string>
+    <string name="technician_message_tasks_error">تعذر تحميل مهامك.</string>
+    <string name="technician_message_intervention_finished">تم إرسال المهمة للتأكيد.</string>
+    <string name="admin_message_user_rejected">تم تعيين الحساب كغير حقيقي.</string>
+    <string name="admin_message_user_promoted">أصبح الحساب تقنياً.</string>
+    <string name="admin_message_technicians_error">تعذر تحميل التقنيين.</string>
+    <string name="admin_message_technician_required">لا يوجد تقني متاح لهذا التكليف.</string>
+    <string name="admin_message_resolution_reopened">أُعيدت المهمة إلى قيد التنفيذ لمراجعة جديدة.</string>
+</resources>

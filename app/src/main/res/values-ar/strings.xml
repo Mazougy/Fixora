@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">فيكسورا</string>
+    <string name="fixora_campus_subtitle">صيانة كلية العلوم بالمنستير</string>
+    <string name="fixora_email">البريد الإلكتروني</string>
+    <string name="fixora_email_help">استخدم عنوانك @fsm.u-monastir.tn.</string>
+    <string name="fixora_password">كلمة المرور</string>
+    <string name="fixora_sign_in">تسجيل الدخول</string>
+    <string name="fixora_create_account">إنشاء حساب</string>
+    <string name="fixora_register_submit">إنشاء حسابي</string>
+    <string name="fixora_full_name">الاسم واللقب</string>
+    <string name="fixora_password_help">6 أحرف على الأقل</string>
+    <string name="fixora_institutional_id">رقم التسجيل</string>
+    <string name="fixora_institutional_id_help">8 أرقام</string>
+    <string name="fixora_role">الدور</string>
+    <string name="fixora_welcome">مرحباً</string>
+    <string name="fixora_account_menu">قائمة الحساب</string>
+    <string name="fixora_new_report">إبلاغ جديد</string>
+    <string name="fixora_report_feed">الإبلاغات</string>
+    <string name="fixora_reports_empty">لا توجد إبلاغات حالياً.</string>
+    <string name="fixora_profile_title">ملفي الشخصي</string>
+    <string name="fixora_my_reports">إبلاغاتي</string>
+    <string name="fixora_my_reports_empty">لم تنشر أي إبلاغ.</string>
+    <string name="fixora_sign_out">تسجيل الخروج</string>
+    <string name="fixora_report_title_input">عنوان المشكل</string>
+    <string name="fixora_report_description">وصف المشكل</string>
+    <string name="fixora_report_location">المكان</string>
+    <string name="fixora_report_location_help">المبنى أو القاعة أو المنطقة</string>
+    <string name="fixora_report_observed_at">تاريخ ووقت الملاحظة (اضغط للاختيار)</string>
+    <string name="fixora_photo_preview">معاينة صورة المشكل</string>
+    <string name="fixora_choose_photo">اختيار صورة (اختياري)</string>
+    <string name="fixora_publish_report">نشر الإبلاغ</string>
+    <string name="fixora_report">إبلاغ</string>
+    <string name="fixora_report_photo">صورة الإبلاغ</string>
+    <string name="fixora_pending_label">قيد المعالجة</string>
+    <string name="fixora_upvote_symbol">↑</string>
+    <string name="fixora_downvote_symbol">↓</string>
+    <string name="fixora_upvote">صوّت مع</string>
+    <string name="fixora_downvote">صوّت ضد</string>
+    <string name="fixora_vote_zero">0</string>
+    <string name="fixora_comments">التعليقات</string>
+    <string name="fixora_comments_empty">لا توجد تعليقات حالياً.</string>
+    <string name="fixora_write_comment">كتابة تعليق</string>
+    <string name="fixora_send_comment">إرسال</string>
+    <string name="fixora_admin_title">فضاء الإدارة</string>
+    <string name="fixora_admin_users">المستخدمون والأدوار</string>
+    <string name="fixora_admin_reports">إبلاغات للتكليف أو التحقق</string>
+    <string name="fixora_verify_user">التحقق من هذا الحساب</string>
+    <string name="fixora_report_open">عرض الإبلاغ</string>
+    <string name="fixora_technician_id">معرف التقني</string>
+    <string name="fixora_assign_technician">تكليف تقني</string>
+    <string name="fixora_reject_report">رفض الإبلاغ</string>
+    <string name="fixora_confirm_resolution">تأكيد الحل</string>
+    <string name="fixora_technician_title">مهامي</string>
+    <string name="fixora_finish_intervention">إنهاء المهمة</string>
+    <string name="fixora_settings_title">الإعدادات</string>
+    <string name="fixora_settings_open">فتح الإعدادات</string>
+    <string name="fixora_settings_account">حسابي</string>
+    <string name="fixora_settings_save_profile">حفظ ملفي الشخصي</string>
+    <string name="fixora_settings_appearance">المظهر</string>
+    <string name="fixora_settings_appearance_help">يُحفظ اختيارك بعد إغلاق التطبيق.</string>
+    <string name="fixora_settings_dark_mode">الوضع الداكن</string>
+    <string name="fixora_settings_language">اللغة</string>
+    <string name="fixora_settings_language_help">اختر لغة واجهة التطبيق.</string>
+    <string name="fixora_public_profile_title">ملف المستخدم</string>
+    <string name="fixora_public_profile_reports">الإبلاغات المنشورة</string>
+    <string name="fixora_public_profile_reports_empty">لم ينشر هذا المستخدم أي إبلاغ.</string>
+    <string name="fixora_remove_photo">إزالة الصورة</string>
+    <string name="fixora_reject_user">الحساب غير حقيقي</string>
+    <string name="fixora_promote_technician">تعيينه تقنياً</string>
+    <string name="fixora_choose_technician">اختيار تقني</string>
+    <string name="fixora_reopen_resolution">المشكل ما زال قائماً</string>
+    <string-array name="language_names">
+        <item>Français</item>
+        <item>English</item>
+        <item>العربية</item>
+    </string-array>
+</resources>

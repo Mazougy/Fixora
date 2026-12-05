@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="admin_technician_message_loading">Loading…</string>
+    <string name="admin_technician_message_session_error">Unable to verify your session.</string>
+    <string name="admin_technician_message_untitled_report">Untitled report</string>
+    <string name="admin_technician_message_missing_location">not provided</string>
+    <string name="admin_technician_message_report_location">Location: %1$s</string>
+    <string name="admin_message_access_denied">This space is reserved for administrators.</string>
+    <string name="admin_message_empty_users">No profiles to manage.</string>
+    <string name="admin_message_users_error">Unable to load profiles.</string>
+    <string name="admin_message_unnamed_user">Unnamed profile</string>
+    <string name="admin_message_user_info">%1$s · %2$s · No. %3$s</string>
+    <string name="admin_message_user_verified">Profile verified.</string>
+    <string name="admin_message_empty_reports">No reports to assign or verify.</string>
+    <string name="admin_message_reports_error">Unable to load reports.</string>
+    <string name="admin_message_technician_id_required">Enter the technician ID.</string>
+    <string name="admin_message_report_assigned">Assignment created.</string>
+    <string name="admin_message_report_rejected">Report rejected.</string>
+    <string name="admin_message_resolution_confirmed">Resolution confirmed.</string>
+    <string name="technician_message_access_denied">This space is reserved for technicians.</string>
+    <string name="technician_message_empty_tasks">No assignment at the moment.</string>
+    <string name="technician_message_tasks_error">Unable to load your assignments.</string>
+    <string name="technician_message_intervention_finished">Assignment sent for confirmation.</string>
+    <string name="admin_message_user_rejected">Profile marked as not real.</string>
+    <string name="admin_message_user_promoted">The profile is now a technician.</string>
+    <string name="admin_message_technicians_error">Unable to load technicians.</string>
+    <string name="admin_message_technician_required">No technician is available for this assignment.</string>
+    <string name="admin_message_resolution_reopened">The assignment is back in progress for another check.</string>
+</resources>

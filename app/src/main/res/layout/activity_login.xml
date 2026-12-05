@@ -46,6 +46,15 @@
                     android:accessibilityHeading="true"
                     android:text="@string/app_name"
                     android:textAppearance="@style/TextAppearance.Fixora.Brand" />
+
+                <ImageButton
+                    android:id="@+id/btnLoginSettings"
+                    android:layout_width="@dimen/fixora_touch_target"
+                    android:layout_height="@dimen/fixora_touch_target"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/fixora_settings_open"
+                    android:padding="12dp"
+                    android:src="@drawable/ic_fixora_settings" />
             </LinearLayout>
 
             <TextView

@@ -19,18 +19,41 @@
             android:textAppearance="@style/TextAppearance.Fixora.Section" />
 
         <TextView
+            android:id="@+id/txtAdminUserVerification"
+            style="@style/FixoraStatusBadge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" />
+
+        <TextView
             android:id="@+id/txtAdminUserInfo"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
+            android:layout_marginTop="6dp"
             android:textAppearance="@style/TextAppearance.Fixora.Metadata" />
 
         <Button
             android:id="@+id/btnVerifyUser"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_gravity="end"
             android:layout_marginTop="12dp"
             android:text="@string/fixora_verify_user" />
+
+        <Button
+            android:id="@+id/btnRejectUser"
+            style="@style/Widget.Fixora.Button.Outlined"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/fixora_reject_user"
+            android:textColor="@color/fixora_error" />
+
+        <Button
+            android:id="@+id/btnPromoteTechnician"
+            style="@style/Widget.Fixora.Button.Outlined"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/fixora_promote_technician" />
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

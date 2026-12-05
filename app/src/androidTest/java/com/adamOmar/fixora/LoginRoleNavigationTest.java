@@ -8,11 +8,13 @@ import android.os.SystemClock;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.Spinner;
 
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
 
 import com.adamOmar.fixora.database.DatabaseHelper;
+import com.adamOmar.fixora.utils.AppSettings;
 import com.adamOmar.fixora.utils.SessionManager;
 
 import org.junit.After;
@@ -22,6 +24,8 @@ import org.junit.runner.RunWith;
 
 import java.util.function.BooleanSupplier;
 
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
@@ -39,6 +43,7 @@ public class LoginRoleNavigationTest {
         instrumentation = InstrumentationRegistry.getInstrumentation();
         context = instrumentation.getTargetContext();
         application = (FixoraApplication) context.getApplicationContext();
+        updateAppSettings(AppSettings.LANGUAGE_FRENCH, false);
         application.getAuthRepository().logout();
         application.getDatabaseHelper().close();
         context.deleteDatabase(DatabaseHelper.DATABASE_NAME);
@@ -50,6 +55,7 @@ public class LoginRoleNavigationTest {
         application.getDatabaseHelper().close();
         context.deleteDatabase(DatabaseHelper.DATABASE_NAME);
         new SessionManager(context).clearSession();
+        updateAppSettings(AppSettings.LANGUAGE_FRENCH, false);
     }
 
     @Test
@@ -59,6 +65,37 @@ public class LoginRoleNavigationTest {
         loginAndExpect("enseignant" + INSTITUTIONAL_DOMAIN, "Teacher123!", MainActivity.class);
         loginAndExpect("technicien1" + INSTITUTIONAL_DOMAIN, "Tech123!", TechnicianActivity.class);
         loginAndExpect("etudiant" + INSTITUTIONAL_DOMAIN, "Student123!", MainActivity.class);
+    }
+
+    @Test
+    public void settingsOpenFromLoginAndPreferencesPersist() {
+        Instrumentation.ActivityMonitor monitor = instrumentation.addMonitor(
+                SettingsActivity.class.getName(), null, false);
+        LoginActivity login = startLogin();
+        runOnMain(() -> login.findViewById(R.id.btnLoginSettings).performClick());
+
+        Activity destination = instrumentation.waitForMonitorWithTimeout(monitor, TIMEOUT_MS);
+        instrumentation.removeMonitor(monitor);
+        assertNotNull("Settings did not open from the login screen", destination);
+        assertTrue(destination instanceof SettingsActivity);
+        Spinner language = destination.findViewById(R.id.spinnerLanguage);
+        assertNotNull("Language selector is missing", language);
+        assertNotNull("Dark theme switch is missing",
+                destination.findViewById(R.id.switchDarkMode));
+        assertEquals(View.GONE,
+                destination.findViewById(R.id.settingsAccountSection).getVisibility());
+        finishAndLogOut(destination);
+        finishAndLogOut(login);
+
+        updateAppSettings(AppSettings.LANGUAGE_ARABIC, true);
+        AppSettings restored = new AppSettings(context);
+        assertEquals(AppSettings.LANGUAGE_ARABIC, restored.getLanguageCode());
+        assertTrue(restored.isDarkThemeEnabled());
+
+        updateAppSettings(AppSettings.LANGUAGE_FRENCH, false);
+        AppSettings reset = new AppSettings(context);
+        assertEquals(AppSettings.LANGUAGE_FRENCH, reset.getLanguageCode());
+        assertFalse(reset.isDarkThemeEnabled());
     }
 
     private void loginWithWrongPassword() {
@@ -99,6 +136,15 @@ public class LoginRoleNavigationTest {
                             && destination.findViewById(R.id.btnTechnician).getVisibility() == View.GONE));
         }
         finishAndLogOut(destination);
+    }
+
+    private void updateAppSettings(String languageCode, boolean darkThemeEnabled) {
+        runOnMain(() -> {
+            AppSettings settings = new AppSettings(context);
+            settings.setLanguageCode(languageCode);
+            settings.setDarkThemeEnabled(darkThemeEnabled);
+        });
+        instrumentation.waitForIdleSync();
     }
 
     private LoginActivity startLogin() {

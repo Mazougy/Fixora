@@ -6,9 +6,9 @@ Ce contrat relie les activités Android d’Adam à la couche SQLite d’Omar. L
 Activités Java et layouts XML → AuthRepository et ReportRepository → DatabaseHelper → fixora.db
 ```
 
-## Base v1
+## Base v2
 
-Utiliser le fichier `fixora.db`, version 1, avec `SQLiteOpenHelper`. Activer les clés étrangères dans `onConfigure` avec `db.setForeignKeyConstraintsEnabled(true)`. Dans les modèles Java, les identifiants restent des `String` et `createdAt` reste un `Date`. Stocker `createdAt` en millisecondes Unix et faire la conversion dans le repository. Générer un UUID texte pour chaque nouvel utilisateur, signalement et commentaire.
+Utiliser le fichier `fixora.db`, version 2, avec `SQLiteOpenHelper`. Activer les clés étrangères dans `onConfigure` avec `db.setForeignKeyConstraintsEnabled(true)`. Dans les modèles Java, les identifiants restent des `String` et `createdAt` reste un `Date`. Stocker `createdAt` en millisecondes Unix et faire la conversion dans le repository. Générer un UUID texte pour chaque nouvel utilisateur, signalement et commentaire.
 
 ```sql
 CREATE TABLE users (
@@ -25,6 +25,8 @@ CREATE TABLE users (
         )
     ),
     verified INTEGER NOT NULL DEFAULT 0 CHECK (verified IN (0, 1)),
+    verificationStatus TEXT NOT NULL DEFAULT 'PENDING'
+        CHECK (verificationStatus IN ('PENDING', 'VERIFIED', 'REJECTED')),
     CHECK (role NOT IN ('student', 'teacher') OR institutionalId IS NOT NULL)
 );
 
@@ -77,7 +79,9 @@ CREATE INDEX reports_by_status ON reports (status, createdAt DESC);
 CREATE INDEX comments_by_report ON comments (reportId, createdAt);
 ```
 
-`institutionalId` est du texte pour préserver les zéros au début. `technicianId` vaut `NULL` avant l’affectation. `observedAt` est le texte saisi dans le formulaire, distinct de la date de création. Un nouveau signalement contient une photo JPEG encodée en texte sous la forme `data:image/jpeg;base64,…`. `User.id` identifie le profil. `Comment.id` et `Comment.reportId` existent en base pour identifier les lignes et leur signalement. Les écrans utilisent les autres champs du modèle `Comment`.
+`institutionalId` est du texte pour préserver les zéros au début. `technicianId` vaut `NULL` avant l’affectation. `observedAt` conserve la date et l’heure du constat au format local `yyyy-MM-dd'T'HH:mm:ss`. Les anciennes valeurs textuelles restent lisibles. `photoUrl` vaut une chaîne vide lorsque l’utilisateur ne choisit aucune photo. Sinon, elle contient une image JPEG sous la forme `data:image/jpeg;base64,…`. `User.id` identifie le profil. `Comment.id` et `Comment.reportId` identifient les lignes de commentaire et leur signalement.
+
+Les valeurs de `verificationStatus` signifient `PENDING` pour une demande à contrôler, `VERIFIED` pour un compte reconnu réel et `REJECTED` pour un compte refusé. Le champ historique `verified` reste synchronisé avec ce statut pour compatibilité. Seuls les profils `student` et `teacher` passent par cette vérification. Une promotion en `technician` exige un profil vérifié.
 
 ## Signatures Java
 
@@ -91,8 +95,14 @@ Les méthodes sont synchrones et les activités les exécutent en arrière-plan.
 | `void register(String name, String email, String password, String institutionalId, String role)` | Crée un profil `student` ou `teacher` avec `verified = 0`. Le compte créé doit ensuite se connecter. |
 | `User getCurrentUser()` | Relit le profil de la session et renvoie `null` si la session est absente ou si le profil a été supprimé. |
 | `void logout()` | Efface l’identifiant de session. |
-| `List<User> getUnverifiedUsers()` | Réservée à l’admin. Renvoie les étudiants et enseignants dont `verified = 0`, triés par nom. |
-| `void verifyUser(String userId)` | Réservée à l’admin. Passe à `verified = 1` le profil étudiant ou enseignant ciblé. |
+| `List<User> getUnverifiedUsers()` | Réservée à l’admin. Renvoie les étudiants et enseignants dont `verificationStatus = PENDING`, triés par nom. |
+| `List<User> getUsersForAdmin()` | Réservée à l’admin. Renvoie les profils avec priorité aux comptes en attente, puis vérifiés et refusés. |
+| `List<User> getTechniciansForAdmin()` | Réservée à l’admin. Renvoie les techniciens disponibles pour une affectation. |
+| `User getPublicUser(String userId)` | Réservée aux utilisateurs connectés. Renvoie les informations publiques limitées au nom, au rôle et au statut de vérification. |
+| `void updateProfile(String userId, String fullName, String email)` | Modifie uniquement le profil connecté. Le nouvel e-mail doit être institutionnel et unique. Le nom est propagé aux signalements et commentaires existants. |
+| `void verifyUser(String userId)` | Réservée à l’admin. Passe le profil étudiant ou enseignant ciblé à `verified = 1` et `verificationStatus = VERIFIED`. |
+| `void rejectUser(String userId)` | Réservée à l’admin. Passe le profil étudiant ou enseignant ciblé à `verified = 0` et `verificationStatus = REJECTED`. |
+| `void promoteToTechnician(String userId)` | Réservée à l’admin. Change en `technician` un utilisateur `student` ou `teacher` déjà vérifié. |
 
 Normaliser l’e-mail avec `trim()` et `toLowerCase(Locale.ROOT)` et valider le domaine institutionnel. À l’inscription, le nom complet comporte au moins 10 caractères et un espace, le numéro d’inscription exactement 8 chiffres et le mot de passe au moins 6 caractères, comme dans le formulaire. Conserver les caractères tels quels dans le mot de passe. Enregistrer un sel aléatoire unique de 16 octets et un résultat PBKDF2-HMAC-SHA256 de 32 octets avec 600 000 itérations, encodés en Base64 dans les deux champs prévus. Conserver dans `SharedPreferences` l’identifiant de la session pour la rouvrir après un redémarrage et relire le rôle et la vérification dans SQLite.
 
@@ -112,9 +122,16 @@ Normaliser l’e-mail avec `trim()` et `toLowerCase(Locale.ROOT)` et valider le 
 | `void assignTechnician(String reportId, String technicianId)` | L’admin affecte un signalement soumis à un profil `technician`, ce qui passe le statut à `IN_PROGRESS`. |
 | `void rejectReport(String reportId)` | L’admin passe un signalement soumis à `REJECTED`. |
 | `void technicianFinished(String reportId)` | Le technicien affecté passe son intervention `IN_PROGRESS` à `TO_CONFIRM`. |
-| `void confirmResolution(String reportId)` | L’admin passe un signalement `TO_CONFIRM` à `RESOLVED`. |
+| `void confirmResolution(String reportId)` | L’admin confirme après contrôle réel un signalement `TO_CONFIRM`, qui passe à `RESOLVED`. |
+| `void reopenResolution(String reportId)` | L’admin renvoie au technicien un signalement `TO_CONFIRM` dont le problème persiste. Le statut repasse à `IN_PROGRESS`. |
 
-Au dépôt par un étudiant, le signalement commence en `PENDING_VALIDATION` avec un vote positif de l’auteur. Le troisième vote positif le fait passer à `SUBMITTED_TO_ADMIN`. Au dépôt par un enseignant, le signalement commence en `SUBMITTED_TO_ADMIN` avec zéro vote. Effectuer dans une transaction la création d’un rapport avec son éventuel premier vote, ainsi que l’enregistrement d’un vote avec ses compteurs et sa transition de statut. Le repository vérifie les autorisations à partir du profil de session et de l’état enregistré. Il renseigne le nom, le rôle et l’identifiant d’auteur à partir de ce profil.
+Au dépôt par un étudiant, le signalement commence en `PENDING_VALIDATION` avec un vote positif de l’auteur. Le troisième vote positif le fait passer à `SUBMITTED_TO_ADMIN`. Au dépôt par un enseignant, le signalement commence en `SUBMITTED_TO_ADMIN` avec zéro vote. Effectuer dans une transaction la création d’un rapport avec son éventuel premier vote, ainsi que l’enregistrement d’un vote avec ses compteurs et sa transition de statut. Le repository vérifie les autorisations à partir du profil de session et de l’état enregistré. Il renseigne le nom, le rôle et l’identifiant d’auteur à partir de ce profil. La photo du constat est facultative.
+
+Les statuts `PENDING_VALIDATION`, `SUBMITTED_TO_ADMIN`, `IN_PROGRESS`, `TO_CONFIRM`, `RESOLVED` et `REJECTED` sont affichés à tous les utilisateurs connectés dans le fil et le détail. L’administrateur contrôle physiquement l’intervention après le passage du technicien avant de la clôturer ou de la renvoyer.
+
+## Migration v1 vers v2
+
+La mise à jour conserve les comptes existants. `onUpgrade` ajoute la colonne `verificationStatus` avec la valeur par défaut `PENDING`, puis convertit les utilisateurs dont `verified = 1` en `VERIFIED`. Aucun utilisateur, signalement ou commentaire n’est supprimé. Le test instrumenté ouvre une base v1 minimale, lance la migration et vérifie la conservation du profil.
 
 ## État du raccordement dans Android Studio
 
@@ -123,7 +140,9 @@ Au dépôt par un étudiant, le signalement commence en `PENDING_VALIDATION` ave
 3. Les activités utilisent les interfaces `AuthData` et `ReportData`. Elles n’exécutent aucune requête SQL directe.
 4. Le relais historique Firebase, ses dépendances Gradle et sa configuration sont retirés. Aucun fichier `google-services.json` n’est requis.
 5. La base `fixora.db` contient les tables `users`, `reports`, `comments` et `votes`. Elle est créée localement au premier accès et persistée entre deux lancements.
-6. Les tests `SqliteRepositoryIntegrationTest` et `LoginRoleNavigationTest` vérifient le parcours métier et les redirections des quatre rôles sur un émulateur.
+6. `SettingsActivity` gère le thème sombre persistant, les langues français, anglais et arabe, ainsi que la modification du nom et de l’e-mail.
+7. `UserProfileActivity` affiche un profil public limité au nom, au rôle, au badge de vérification et aux signalements de la personne.
+8. Les tests `SqliteRepositoryIntegrationTest` et `LoginRoleNavigationTest` vérifient le parcours métier, la migration, les profils et les redirections des quatre rôles sur un émulateur.
 
 ### Comptes locaux de démonstration
 
@@ -146,10 +165,14 @@ SQLite conserve les données sur chaque appareil. Les données qui étaient héb
 | Se connecter avec un mauvais mot de passe puis le bon | Message de refus, puis ouverture du fil. |
 | Se connecter comme admin puis comme technicien | Ouverture de l’espace correspondant. Retour Android vers le fil et accès à la déconnexion. |
 | Tenter de publier avec le nouveau compte, puis le vérifier comme admin | Publication refusée avant vérification et permise après. Le profil disparaît de la liste à vérifier. |
-| Publier comme enseignant avec une photo | Confirmation, retour au fil, photo et statut « À traiter ». Le signalement apparaît aussi dans le profil de l’auteur. |
+| Choisir une date et une heure dans les sélecteurs puis publier sans photo | Confirmation, retour au fil, date formatée et statut initial attendu. Un second signalement avec photo, puis retrait de la photo, doit aussi fonctionner. |
+| Modifier le nom et l’e-mail dans Paramètres | Le profil et les anciennes publications affichent le nouveau nom. La connexion utilise le nouvel e-mail. |
+| Changer le thème et la langue depuis la connexion puis après connexion | Les trois langues s’appliquent, l’arabe passe en RTL et le thème choisi reste actif après redémarrage. |
+| Vérifier puis promouvoir un compte réel | Le badge devient visible, le compte disparaît des profils en attente et reste promouvable en technicien par l’admin. |
+| Rejeter un faux compte | Le badge « non réel » apparaît aux utilisateurs et la publication reste refusée. |
 | Ouvrir le détail et ajouter un commentaire | Titre, description, lieu, date, photo, statut et commentaire visibles. |
 | Publier comme étudiant et faire voter deux autres comptes | Un vote au dépôt, refus du doublon, progression vers la file admin au troisième vote positif. |
 | Affecter un technicien comme admin | « En cours » dans le fil et intervention visible dans l’espace du technicien affecté. |
-| Marquer l’intervention terminée comme technicien, puis confirmer comme admin | Statut « À confirmer », puis « Résolu ». |
+| Marquer l’intervention terminée comme technicien, puis confirmer comme admin | Statut « À confirmer » visible par tous, puis « Résolu » après contrôle. Tester aussi le retour en « En cours » lorsque le problème persiste. |
 | Rejeter un autre signalement soumis | Le signalement sort de la file admin et affiche « Rejeté » dans son détail. |
 | Fermer et relancer l’application, puis répéter en mode avion | Session restaurée, signalements, commentaires et statuts toujours présents. La connexion et les opérations locales restent accessibles hors ligne. |

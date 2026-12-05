@@ -5,6 +5,7 @@ import android.os.Bundle;
 import android.util.Patterns;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ImageButton;
 import android.widget.TextView;
 
 import java.util.Locale;
@@ -14,6 +15,7 @@ public class LoginActivity extends DataActivity {
     private EditText editPassword;
     private Button btnLogin;
     private TextView linkRegister;
+    private ImageButton btnLoginSettings;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -24,8 +26,11 @@ public class LoginActivity extends DataActivity {
         editPassword = findViewById(R.id.editPassword);
         btnLogin = findViewById(R.id.btnLogin);
         linkRegister = findViewById(R.id.linkRegister);
+        btnLoginSettings = findViewById(R.id.btnLoginSettings);
 
         btnLogin.setOnClickListener(view -> login());
+        btnLoginSettings.setOnClickListener(view ->
+                startActivity(new Intent(this, SettingsActivity.class)));
         linkRegister.setOnClickListener(view -> startActivity(new Intent(this, RegisterActivity.class)));
 
         setFormEnabled(false);
@@ -77,6 +82,7 @@ public class LoginActivity extends DataActivity {
     private void setFormEnabled(boolean enabled) {
         btnLogin.setEnabled(enabled);
         linkRegister.setEnabled(enabled);
+        btnLoginSettings.setEnabled(enabled);
     }
 
     private void openHome() {

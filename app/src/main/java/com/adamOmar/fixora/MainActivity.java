@@ -12,6 +12,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.adamOmar.fixora.adapters.ReportAdapter;
+import com.adamOmar.fixora.models.Report;
 import com.adamOmar.fixora.models.User;
 import com.adamOmar.fixora.utils.Constants;
 
@@ -50,6 +51,7 @@ public class MainActivity extends DataActivity {
         adapter = new ReportAdapter(Collections.emptyList(), report -> openReport(report.id),
                 report -> openReport(report.id, true),
                 (report, value) -> castVote(report.id, value));
+        adapter.setAuthorClickListener(this::openUserProfile);
         recyclerReports.setLayoutManager(new LinearLayoutManager(this));
         recyclerReports.setAdapter(adapter);
 
@@ -109,7 +111,7 @@ public class MainActivity extends DataActivity {
                     startActivity(new Intent(this, ProfileActivity.class));
                     return true;
                 case 2:
-                    message(R.string.ui_settings_message);
+                    startActivity(new Intent(this, SettingsActivity.class));
                     return true;
                 case 3:
                     signOut();
@@ -119,6 +121,12 @@ public class MainActivity extends DataActivity {
             }
         });
         popup.show();
+    }
+
+    private void openUserProfile(Report report) {
+        if (report.authorId == null || report.authorId.trim().isEmpty()) return;
+        startActivity(new Intent(this, UserProfileActivity.class)
+                .putExtra(UserProfileActivity.EXTRA_USER_ID, report.authorId));
     }
 
     private void loadReports() {

@@ -14,12 +14,14 @@ import com.adamOmar.fixora.models.Comment;
 import com.adamOmar.fixora.models.Report;
 import com.adamOmar.fixora.models.User;
 import com.adamOmar.fixora.utils.Constants;
+import com.adamOmar.fixora.utils.DateTimeUi;
 import com.adamOmar.fixora.utils.ReportUi;
 
 import java.util.List;
 
 public class ReportDetailsActivity extends DataActivity {
     private String reportId;
+    private String reportAuthorId;
     private User currentUser;
     private boolean reportLoaded;
     private boolean commentsLoaded;
@@ -80,6 +82,7 @@ public class ReportDetailsActivity extends DataActivity {
         btnPositive.setOnClickListener(view -> castVote(1));
         btnNegative.setOnClickListener(view -> castVote(-1));
         btnComment.setOnClickListener(view -> addComment());
+        txtAuthor.setOnClickListener(view -> openAuthorProfile());
         updateActions();
     }
 
@@ -113,9 +116,16 @@ public class ReportDetailsActivity extends DataActivity {
         txtTitle.setText(report.title == null ? getString(R.string.fixora_report) : report.title);
         txtDescription.setText(report.description);
         txtLocation.setText(getString(R.string.ui_report_location, report.location));
-        txtObservedAt.setText(getString(R.string.ui_report_observed_at, report.observedAt));
+        txtObservedAt.setText(getString(R.string.ui_report_observed_at,
+                DateTimeUi.formatForDisplay(report.observedAt)));
         String author = report.authorName == null ? getString(R.string.ui_author_unknown) : report.authorName;
         txtAuthor.setText(getString(R.string.ui_report_author, author));
+        reportAuthorId = report.authorId;
+        boolean authorAvailable = reportAuthorId != null && !reportAuthorId.trim().isEmpty();
+        txtAuthor.setClickable(authorAvailable);
+        txtAuthor.setFocusable(authorAvailable);
+        txtAuthor.setTextColor(getColor(authorAvailable
+                ? R.color.fixora_blue : R.color.fixora_text_secondary));
         long score = (long) report.positiveVotes - report.negativeVotes;
         boolean canVote = canVote(currentUser);
         String scoreLabel = getString(R.string.fixora_report_action_score, score);
@@ -127,6 +137,12 @@ public class ReportDetailsActivity extends DataActivity {
         reportActions.setVisibility(View.VISIBLE);
         updateActions();
         scrollToCommentsWhenReady();
+    }
+
+    private void openAuthorProfile() {
+        if (reportAuthorId == null || reportAuthorId.trim().isEmpty()) return;
+        startActivity(new android.content.Intent(this, UserProfileActivity.class)
+                .putExtra(UserProfileActivity.EXTRA_USER_ID, reportAuthorId));
     }
 
     private void loadComments() {

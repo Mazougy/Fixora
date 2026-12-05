@@ -7,6 +7,7 @@ import com.adamOmar.fixora.repositories.AuthData;
 import com.adamOmar.fixora.repositories.AuthRepository;
 import com.adamOmar.fixora.repositories.ReportData;
 import com.adamOmar.fixora.repositories.ReportRepository;
+import com.adamOmar.fixora.utils.AppSettings;
 
 public class FixoraApplication extends Application {
 
@@ -17,6 +18,9 @@ public class FixoraApplication extends Application {
     @Override
     public void onCreate() {
         super.onCreate();
+        AppSettings settings = new AppSettings(this);
+        settings.applyTheme();
+        settings.applyLanguage();
         databaseHelper = new DatabaseHelper(this);
         authRepository = new AuthRepository(this, databaseHelper);
         reportRepository = new ReportRepository(databaseHelper, authRepository);

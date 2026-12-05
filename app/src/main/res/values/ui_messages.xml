@@ -27,7 +27,7 @@
     <string name="ui_title_required">Saisissez le titre du signalement.</string>
     <string name="ui_description_required">Décrivez le problème constaté.</string>
     <string name="ui_location_required">Indiquez le lieu du problème.</string>
-    <string name="ui_observed_at_required">Indiquez la date et l’heure du constat.</string>
+    <string name="ui_observed_at_required">Sélectionnez la date et l’heure du constat.</string>
     <string name="ui_photo_required">Choisissez une photo du problème.</string>
     <string name="ui_photo_unreadable">Impossible de lire la photo sélectionnée.</string>
     <string name="ui_report_sending">Enregistrement du signalement…</string>
@@ -50,4 +50,29 @@
     <string name="ui_comment_required">Écrivez un commentaire avant de l’envoyer.</string>
     <string name="ui_comments_load_error">Impossible de charger les commentaires.</string>
     <string name="ui_vote_saved">Vote enregistré.</string>
+
+    <string name="ui_verification_pending">Vérification en attente</string>
+    <string name="ui_verification_verified">Profil vérifié</string>
+    <string name="ui_verification_rejected">Profil non validé</string>
+    <string name="ui_profile_updated">Profil mis à jour.</string>
+    <string name="ui_profile_not_found">Profil utilisateur introuvable.</string>
+
+    <string name="ui_role_invalid">Rôle invalide.</string>
+    <string name="ui_session_expired">Session expirée, veuillez vous reconnecter.</string>
+    <string name="ui_profile_self_only">Vous pouvez modifier uniquement votre propre profil.</string>
+    <string name="ui_admin_only">Accès réservé à l’administrateur.</string>
+    <string name="ui_technician_assignments_only">Accès refusé aux interventions d’un autre technicien.</string>
+    <string name="ui_publish_roles_only">Ce profil ne peut pas publier de signalement.</string>
+    <string name="ui_verification_required">Votre profil doit être vérifié par l’administration.</string>
+    <string name="ui_report_fields_required">Tous les champs du signalement sont obligatoires.</string>
+    <string name="ui_email_already_registered">Cette adresse e-mail est déjà inscrite.</string>
+    <string name="ui_user_id_invalid">Identifiant utilisateur invalide.</string>
+    <string name="ui_user_profile_type_not_found">Profil étudiant ou enseignant introuvable.</string>
+    <string name="ui_technician_invalid">Le technicien sélectionné est invalide.</string>
+    <string name="ui_role_required">Accès refusé pour ce rôle.</string>
+    <string name="ui_vote_duplicate">Vous avez déjà voté pour ce signalement.</string>
+    <string name="ui_vote_roles_only">Seuls les étudiants et enseignants peuvent voter.</string>
+    <string name="ui_vote_invalid">Le vote doit être positif ou négatif.</string>
+    <string name="ui_verify_before_technician">Vérifiez d’abord que ce profil est réel.</string>
+    <string name="ui_invalid_report_state">Cette action n’est pas disponible pour le statut actuel.</string>
 </resources>

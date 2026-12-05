@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Fixora</string>
+    <string name="fixora_campus_subtitle">Maintenance at the Faculty of Sciences of Monastir</string>
+    <string name="fixora_email">Email address</string>
+    <string name="fixora_email_help">Use your @fsm.u-monastir.tn address.</string>
+    <string name="fixora_password">Password</string>
+    <string name="fixora_sign_in">Sign in</string>
+    <string name="fixora_create_account">Create an account</string>
+    <string name="fixora_register_submit">Create my account</string>
+    <string name="fixora_full_name">Full name</string>
+    <string name="fixora_password_help">At least 6 characters</string>
+    <string name="fixora_institutional_id">Registration number</string>
+    <string name="fixora_institutional_id_help">8 digits</string>
+    <string name="fixora_role">Role</string>
+    <string name="fixora_welcome">Welcome</string>
+    <string name="fixora_account_menu">Account menu</string>
+    <string name="fixora_new_report">New report</string>
+    <string name="fixora_report_feed">Reports</string>
+    <string name="fixora_reports_empty">No reports yet.</string>
+    <string name="fixora_profile_title">My profile</string>
+    <string name="fixora_my_reports">My reports</string>
+    <string name="fixora_my_reports_empty">You have not published any reports.</string>
+    <string name="fixora_sign_out">Sign out</string>
+    <string name="fixora_report_title_input">Problem title</string>
+    <string name="fixora_report_description">Problem description</string>
+    <string name="fixora_report_location">Location</string>
+    <string name="fixora_report_location_help">Building, room or area</string>
+    <string name="fixora_report_observed_at">Date and time noticed (tap to choose)</string>
+    <string name="fixora_photo_preview">Selected problem photo preview</string>
+    <string name="fixora_choose_photo">Choose a photo (optional)</string>
+    <string name="fixora_publish_report">Publish report</string>
+    <string name="fixora_report">Report</string>
+    <string name="fixora_report_photo">Report photo</string>
+    <string name="fixora_pending_label">To review</string>
+    <string name="fixora_upvote_symbol">↑</string>
+    <string name="fixora_downvote_symbol">↓</string>
+    <string name="fixora_upvote">Upvote</string>
+    <string name="fixora_downvote">Downvote</string>
+    <string name="fixora_vote_zero">0</string>
+    <string name="fixora_comments">Comments</string>
+    <string name="fixora_comments_empty">No comments yet.</string>
+    <string name="fixora_write_comment">Write a comment</string>
+    <string name="fixora_send_comment">Send</string>
+    <string name="fixora_admin_title">Admin space</string>
+    <string name="fixora_admin_users">People and roles</string>
+    <string name="fixora_admin_reports">Reports to assign or verify</string>
+    <string name="fixora_verify_user">Verify this profile</string>
+    <string name="fixora_report_open">View report</string>
+    <string name="fixora_technician_id">Technician ID</string>
+    <string name="fixora_assign_technician">Assign technician</string>
+    <string name="fixora_reject_report">Reject report</string>
+    <string name="fixora_confirm_resolution">Confirm resolution</string>
+    <string name="fixora_technician_title">My assignments</string>
+    <string name="fixora_finish_intervention">Finish assignment</string>
+    <string name="fixora_settings_title">Settings</string>
+    <string name="fixora_settings_open">Open settings</string>
+    <string name="fixora_settings_account">My account</string>
+    <string name="fixora_settings_save_profile">Save my profile</string>
+    <string name="fixora_settings_appearance">Appearance</string>
+    <string name="fixora_settings_appearance_help">Your choice is kept after you close the app.</string>
+    <string name="fixora_settings_dark_mode">Dark mode</string>
+    <string name="fixora_settings_language">Language</string>
+    <string name="fixora_settings_language_help">Choose the interface language.</string>
+    <string name="fixora_public_profile_title">User profile</string>
+    <string name="fixora_public_profile_reports">Published reports</string>
+    <string name="fixora_public_profile_reports_empty">This user has not published any reports.</string>
+    <string name="fixora_remove_photo">Remove photo</string>
+    <string name="fixora_reject_user">Profile is not real</string>
+    <string name="fixora_promote_technician">Make technician</string>
+    <string name="fixora_choose_technician">Choose a technician</string>
+    <string name="fixora_reopen_resolution">Problem is still present</string>
+    <string-array name="language_names">
+        <item>Français</item>
+        <item>English</item>
+        <item>العربية</item>
+    </string-array>
+</resources>

@@ -8,9 +8,13 @@ L’application fonctionne avec SQLite sur l’appareil. Une fois la base créé
 
 - Connexion et inscription locale avec mots de passe hachés en PBKDF2.
 - Redirection selon le rôle `student`, `teacher`, `admin` ou `technician`.
-- Fil des signalements, votes, photos, commentaires et détails.
-- Vérification des profils et affectation des interventions par l’administrateur.
-- Prise en charge puis clôture d’une intervention par le technicien affecté.
+- Fil des signalements, votes, commentaires et détails.
+- Date et heure choisies avec des sélecteurs et photo de constat facultative.
+- Profils publics limités au nom, au rôle, au badge et aux signalements.
+- Modification du nom et de l’e-mail dans Paramètres.
+- Thème clair ou sombre persistant et interface en français, anglais ou arabe avec RTL.
+- Vérification ou rejet des comptes par l’administrateur et promotion des comptes vérifiés en techniciens.
+- Affectation des interventions, prise en charge par le technicien et contrôle final par l’admin.
 - Restauration de la session et conservation des données après fermeture de l’application.
 
 ## Architecture
@@ -53,7 +57,7 @@ git clone --branch android-sqlite-ui https://github.com/Mazougy/Fixora.git
 ./gradlew :app:connectedDebugAndroidTest
 ```
 
-Les tests instrumentés couvrent l’inscription, la connexion, le refus d’un mauvais mot de passe, les redirections par rôle, les signalements, les commentaires, les votes, l’administration, le technicien et la persistance après réouverture de SQLite.
+Les tests instrumentés couvrent l’inscription, la connexion, le refus d’un mauvais mot de passe, les redirections par rôle, les signalements, les commentaires, les votes, l’administration, la vérification et le rejet des comptes, la promotion en technicien, le contrôle final d’une intervention, la persistance après réouverture de SQLite et la migration d’une base v1 vers v2.
 
 ## Comptes de démonstration
 

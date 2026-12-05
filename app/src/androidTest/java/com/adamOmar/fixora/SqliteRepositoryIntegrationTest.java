@@ -1,6 +1,8 @@
 package com.adamOmar.fixora;
 
+import android.content.ContentValues;
 import android.content.Context;
+import android.database.sqlite.SQLiteDatabase;
 
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
@@ -70,16 +72,39 @@ public class SqliteRepositoryIntegrationTest {
         assertFalse(unverifiedTeacher.verified);
         authRepository.logout();
 
+        authRepository.register("Compte Non Reel", "non.reel" + INSTITUTIONAL_DOMAIN,
+                "Student123!", "55667788", Constants.ROLE_STUDENT);
+        User rejectedStudent = authRepository.login(
+                "non.reel" + INSTITUTIONAL_DOMAIN, "Student123!");
+        assertNotNull(rejectedStudent);
+        authRepository.logout();
+
         authRepository.login("admin" + INSTITUTIONAL_DOMAIN, "Admin123!");
         List<User> unverifiedUsers = authRepository.getUnverifiedUsers();
-        assertEquals(1, unverifiedUsers.size());
-        assertEquals(unverifiedTeacher.id, unverifiedUsers.get(0).id);
+        assertEquals(2, unverifiedUsers.size());
         authRepository.verifyUser(unverifiedTeacher.id);
+        authRepository.rejectUser(rejectedStudent.id);
+        authRepository.promoteToTechnician(unverifiedTeacher.id);
+        assertEquals(Constants.VERIFICATION_REJECTED,
+                databaseHelper.getUserById(rejectedStudent.id).verificationStatus);
+        authRepository.logout();
+
+        User promotedTechnician = authRepository.login(
+                "nouveau.enseignant" + INSTITUTIONAL_DOMAIN, "Teacher123!");
+        assertNotNull(promotedTechnician);
+        assertEquals(Constants.ROLE_TECHNICIAN, promotedTechnician.role);
+        assertTrue(reportRepository.getReportsForTechnician(promotedTechnician.id).isEmpty());
         authRepository.logout();
 
         User teacher = authRepository.login("enseignant" + INSTITUTIONAL_DOMAIN, "Teacher123!");
         assertNotNull(teacher);
         assertTrue(teacher.verified);
+        authRepository.updateProfile(teacher.id, "Omar Enseignant Modifie",
+                "omar.modifie" + INSTITUTIONAL_DOMAIN);
+        authRepository.logout();
+        teacher = authRepository.login("omar.modifie" + INSTITUTIONAL_DOMAIN, "Teacher123!");
+        assertNotNull(teacher);
+        assertEquals("Omar Enseignant Modifie", teacher.fullName);
 
         Report report = new Report();
         report.title = "Lumière défectueuse";
@@ -122,8 +147,18 @@ public class SqliteRepositoryIntegrationTest {
 
         authRepository.login("admin" + INSTITUTIONAL_DOMAIN, "Admin123!");
         assertEquals(Constants.TO_CONFIRM, reportRepository.getReport(report.id).status);
+        reportRepository.reopenResolution(report.id);
+        assertEquals(Constants.IN_PROGRESS, reportRepository.getReport(report.id).status);
+        authRepository.logout();
+
+        authRepository.login("technicien1" + INSTITUTIONAL_DOMAIN, "Tech123!");
+        reportRepository.technicianFinished(report.id);
+        authRepository.logout();
+
+        authRepository.login("admin" + INSTITUTIONAL_DOMAIN, "Admin123!");
         reportRepository.confirmResolution(report.id);
         assertEquals(Constants.RESOLVED, reportRepository.getReport(report.id).status);
+        assertEquals("Omar Enseignant Modifie", reportRepository.getReport(report.id).authorName);
 
         databaseHelper.close();
         databaseHelper = null;
@@ -134,6 +169,41 @@ public class SqliteRepositoryIntegrationTest {
         assertEquals(admin.id, restoredAdmin.id);
         assertEquals(Constants.RESOLVED, reportRepository.getReport(report.id).status);
         assertEquals(1, reportRepository.getComments(report.id).size());
+        assertEquals("Omar Enseignant Modifie", reportRepository.getComments(report.id).get(0).authorName);
+        verifyVersionOneMigrationPreservesUsers();
+    }
+
+    private void verifyVersionOneMigrationPreservesUsers() {
+        String migrationDatabase = "fixora-migration-test.db";
+        context.deleteDatabase(migrationDatabase);
+        SQLiteDatabase legacy = context.openOrCreateDatabase(migrationDatabase, Context.MODE_PRIVATE, null);
+        legacy.execSQL("CREATE TABLE users ("
+                + "id TEXT NOT NULL PRIMARY KEY, fullName TEXT NOT NULL, email TEXT NOT NULL UNIQUE, "
+                + "passwordHash TEXT NOT NULL, passwordSalt TEXT NOT NULL, role TEXT NOT NULL, "
+                + "institutionalId TEXT, verified INTEGER NOT NULL DEFAULT 0)");
+        ContentValues values = new ContentValues();
+        values.put("id", "legacy_user");
+        values.put("fullName", "Ancien Utilisateur");
+        values.put("email", "ancien" + INSTITUTIONAL_DOMAIN);
+        values.put("passwordHash", "hash");
+        values.put("passwordSalt", "salt");
+        values.put("role", Constants.ROLE_STUDENT);
+        values.put("institutionalId", "12344321");
+        values.put("verified", 1);
+        legacy.insertOrThrow("users", null, values);
+        legacy.setVersion(1);
+        legacy.close();
+
+        DatabaseHelper migrated = new DatabaseHelper(context, migrationDatabase);
+        try {
+            User legacyUser = migrated.getUserById("legacy_user");
+            assertNotNull(legacyUser);
+            assertTrue(legacyUser.verified);
+            assertEquals(Constants.VERIFICATION_VERIFIED, legacyUser.verificationStatus);
+        } finally {
+            migrated.close();
+            context.deleteDatabase(migrationDatabase);
+        }
     }
 
     private void openRepositories() {

@@ -28,9 +28,9 @@
     <string name="fixora_report_description">Description du problème</string>
     <string name="fixora_report_location">Lieu</string>
     <string name="fixora_report_location_help">Bâtiment, salle ou zone</string>
-    <string name="fixora_report_observed_at">Date et heure du constat</string>
+    <string name="fixora_report_observed_at">Date et heure du constat (touchez pour choisir)</string>
     <string name="fixora_photo_preview">Aperçu de la photo du problème</string>
-    <string name="fixora_choose_photo">Choisir une photo (obligatoire)</string>
+    <string name="fixora_choose_photo">Choisir une photo (facultative)</string>
     <string name="fixora_publish_report">Publier le signalement</string>
     <string name="fixora_report">Signalement</string>
     <string name="fixora_report_photo">Photo du signalement</string>
@@ -46,9 +46,9 @@
     <string name="fixora_send_comment">Envoyer</string>
 
     <string name="fixora_admin_title">Espace administrateur</string>
-    <string name="fixora_admin_users">Profils à vérifier</string>
+    <string name="fixora_admin_users">Utilisateurs et rôles</string>
     <string name="fixora_admin_reports">Signalements à traiter ou à confirmer</string>
-    <string name="fixora_verify_user">Vérifier ce profil</string>
+    <string name="fixora_verify_user">Marquer comme réel</string>
     <string name="fixora_report_open">Voir le signalement</string>
     <string name="fixora_technician_id">Identifiant du technicien</string>
     <string name="fixora_assign_technician">Affecter au technicien</string>
@@ -56,4 +56,28 @@
     <string name="fixora_confirm_resolution">Confirmer la résolution</string>
     <string name="fixora_technician_title">Mes interventions</string>
     <string name="fixora_finish_intervention">Terminer l’intervention</string>
+
+    <string name="fixora_settings_title">Paramètres</string>
+    <string name="fixora_settings_open">Ouvrir les paramètres</string>
+    <string name="fixora_settings_account">Mon compte</string>
+    <string name="fixora_settings_save_profile">Enregistrer mon profil</string>
+    <string name="fixora_settings_appearance">Apparence</string>
+    <string name="fixora_settings_appearance_help">Le choix est conservé après la fermeture de l’application.</string>
+    <string name="fixora_settings_dark_mode">Mode sombre</string>
+    <string name="fixora_settings_language">Langue</string>
+    <string name="fixora_settings_language_help">Choisissez la langue de l’interface.</string>
+    <string name="fixora_public_profile_title">Profil utilisateur</string>
+    <string name="fixora_public_profile_reports">Signalements publiés</string>
+    <string name="fixora_public_profile_reports_empty">Aucun signalement publié par cet utilisateur.</string>
+    <string name="fixora_remove_photo">Retirer la photo</string>
+    <string name="fixora_reject_user">Profil non réel</string>
+    <string name="fixora_promote_technician">Nommer technicien</string>
+    <string name="fixora_choose_technician">Choisir un technicien</string>
+    <string name="fixora_reopen_resolution">Le problème persiste</string>
+
+    <string-array name="language_names">
+        <item>Français</item>
+        <item>English</item>
+        <item>العربية</item>
+    </string-array>
 </resources>

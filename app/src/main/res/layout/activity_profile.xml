@@ -24,6 +24,15 @@
             android:accessibilityHeading="true"
             android:text="@string/fixora_profile_title"
             android:textAppearance="@style/TextAppearance.Fixora.Title" />
+
+        <ImageButton
+            android:id="@+id/btnProfileSettings"
+            android:layout_width="@dimen/fixora_touch_target"
+            android:layout_height="@dimen/fixora_touch_target"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/fixora_settings_open"
+            android:padding="12dp"
+            android:src="@drawable/ic_fixora_settings" />
     </LinearLayout>
 
     <LinearLayout
@@ -52,6 +61,13 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:textAppearance="@style/TextAppearance.Fixora.Section" />
+
+                <TextView
+                    android:id="@+id/txtProfileVerification"
+                    style="@style/FixoraStatusBadge"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp" />
 
                 <TextView
                     android:id="@+id/txtProfileEmail"

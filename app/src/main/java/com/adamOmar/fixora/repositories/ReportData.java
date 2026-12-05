@@ -19,4 +19,5 @@ public interface ReportData {
     void rejectReport(String reportId);
     void technicianFinished(String reportId);
     void confirmResolution(String reportId);
+    void reopenResolution(String reportId);
 }

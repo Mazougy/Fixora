@@ -2,10 +2,12 @@ package com.adamOmar.fixora.repositories;
 
 import android.content.Context;
 
+import com.adamOmar.fixora.R;
 import com.adamOmar.fixora.database.DatabaseHelper;
 import com.adamOmar.fixora.models.User;
 import com.adamOmar.fixora.utils.Constants;
 import com.adamOmar.fixora.utils.SessionManager;
+import com.adamOmar.fixora.utils.UserFacingException;
 
 import java.util.List;
 import java.util.Locale;
@@ -46,25 +48,25 @@ public class AuthRepository implements AuthData {
     public void register(String name, String email, String password, String institutionalId, String role) {
         String cleanName = name == null ? "" : name.trim();
         if (cleanName.isEmpty() || !cleanName.contains(" ") || cleanName.length() < 10) {
-            throw new IllegalArgumentException("Le nom complet doit contenir un espace et au moins 10 caractères.");
+            throw UserFacingException.argument(R.string.ui_register_name_error);
         }
 
         String cleanEmail = email == null ? "" : email.trim().toLowerCase(Locale.ROOT);
         if (!isValidInstitutionalEmail(cleanEmail)) {
-            throw new IllegalArgumentException("L'adresse e-mail doit se terminer par @fsm.u-monastir.tn.");
+            throw UserFacingException.argument(R.string.ui_email_domain_error);
         }
 
         if (password == null || password.length() < 6) {
-            throw new IllegalArgumentException("Le mot de passe doit contenir au moins 6 caractères.");
+            throw UserFacingException.argument(R.string.ui_register_password_error);
         }
 
         String cleanInstId = institutionalId == null ? "" : institutionalId.trim();
         if (!cleanInstId.matches("\\d{8}")) {
-            throw new IllegalArgumentException("Le numéro d'inscription doit contenir exactement 8 chiffres.");
+            throw UserFacingException.argument(R.string.ui_register_id_error);
         }
 
         if (!Constants.ROLE_STUDENT.equals(role) && !Constants.ROLE_TEACHER.equals(role)) {
-            throw new IllegalArgumentException("Rôle invalide.");
+            throw UserFacingException.argument(R.string.ui_role_invalid);
         }
 
         databaseHelper.insertUser(cleanName, cleanEmail, password, cleanInstId, role, false);
@@ -96,20 +98,70 @@ public class AuthRepository implements AuthData {
     }
 
     @Override
+    public List<User> getUsersForAdmin() {
+        requireAdmin();
+        return databaseHelper.getUsersForAdmin();
+    }
+
+    @Override
+    public List<User> getTechniciansForAdmin() {
+        requireAdmin();
+        return databaseHelper.getUsersByRole(Constants.ROLE_TECHNICIAN);
+    }
+
+    @Override
+    public User getPublicUser(String userId) {
+        requireAuthenticatedUser();
+        return databaseHelper.getUserById(userId);
+    }
+
+    @Override
+    public void updateProfile(String userId, String fullName, String email) {
+        User currentUser = requireAuthenticatedUser();
+        if (!currentUser.id.equals(userId)) {
+            throw UserFacingException.security(R.string.ui_profile_self_only);
+        }
+        String cleanName = fullName == null ? "" : fullName.trim();
+        if (cleanName.isEmpty() || !cleanName.contains(" ") || cleanName.length() < 10) {
+            throw UserFacingException.argument(R.string.ui_register_name_error);
+        }
+        String cleanEmail = email == null ? "" : email.trim().toLowerCase(Locale.ROOT);
+        if (!isValidInstitutionalEmail(cleanEmail)) {
+            throw UserFacingException.argument(R.string.ui_email_domain_error);
+        }
+        databaseHelper.updateUserProfile(currentUser.id, cleanName, cleanEmail);
+    }
+
+    @Override
     public void verifyUser(String userId) {
         requireAdmin();
         databaseHelper.verifyUser(userId);
     }
 
-    public List<User> getTechnicians() {
+    @Override
+    public void rejectUser(String userId) {
         requireAdmin();
-        return databaseHelper.getUsersByRole(Constants.ROLE_TECHNICIAN);
+        databaseHelper.rejectUser(userId);
+    }
+
+    @Override
+    public void promoteToTechnician(String userId) {
+        requireAdmin();
+        databaseHelper.promoteToTechnician(userId);
+    }
+
+    private User requireAuthenticatedUser() {
+        User currentUser = getCurrentUser();
+        if (currentUser == null) {
+            throw UserFacingException.security(R.string.ui_session_expired);
+        }
+        return currentUser;
     }
 
     private void requireAdmin() {
         User currentUser = getCurrentUser();
         if (currentUser == null || !Constants.ROLE_ADMIN.equals(currentUser.role)) {
-            throw new SecurityException("Accès réservé à l'administrateur.");
+            throw UserFacingException.security(R.string.ui_admin_only);
         }
     }
 

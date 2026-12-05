@@ -7,10 +7,10 @@
     <string name="admin_technician_message_report_location">Lieu : %1$s</string>
 
     <string name="admin_message_access_denied">Cet espace est réservé aux administrateurs.</string>
-    <string name="admin_message_empty_users">Aucun profil à vérifier.</string>
-    <string name="admin_message_users_error">Impossible de charger les profils à vérifier.</string>
+    <string name="admin_message_empty_users">Aucun profil à gérer.</string>
+    <string name="admin_message_users_error">Impossible de charger les profils.</string>
     <string name="admin_message_unnamed_user">Profil sans nom</string>
-    <string name="admin_message_user_info">%1$s · N° %2$s</string>
+    <string name="admin_message_user_info">%1$s · %2$s · N° %3$s</string>
     <string name="admin_message_user_verified">Profil vérifié.</string>
     <string name="admin_message_empty_reports">Aucun signalement à traiter ou à confirmer.</string>
     <string name="admin_message_reports_error">Impossible de charger les signalements.</string>
@@ -23,4 +23,10 @@
     <string name="technician_message_empty_tasks">Aucune intervention assignée pour le moment.</string>
     <string name="technician_message_tasks_error">Impossible de charger vos interventions.</string>
     <string name="technician_message_intervention_finished">Intervention envoyée pour confirmation.</string>
+
+    <string name="admin_message_user_rejected">Profil signalé comme non réel.</string>
+    <string name="admin_message_user_promoted">Le profil est maintenant technicien.</string>
+    <string name="admin_message_technicians_error">Impossible de charger les techniciens.</string>
+    <string name="admin_message_technician_required">Aucun technicien disponible pour cette affectation.</string>
+    <string name="admin_message_resolution_reopened">L’intervention repasse en cours pour une nouvelle vérification.</string>
 </resources>

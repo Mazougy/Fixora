@@ -34,12 +34,17 @@ public class ReportAdapter extends RecyclerView.Adapter<ReportAdapter.ReportView
         void onVote(Report report, int value);
     }
 
+    public interface OnAuthorClick {
+        void onClick(Report report);
+    }
+
     private List<Report> reports;
     private final OnReportClick listener;
     private final OnCommentsClick commentsListener;
     private final OnVoteClick voteListener;
     private boolean votingEnabled = true;
     private boolean voteInProgress;
+    private OnAuthorClick authorClickListener;
 
     public ReportAdapter(List<Report> reports, OnReportClick listener) {
         this(reports, listener, report -> listener.onClick(report), null);
@@ -59,6 +64,11 @@ public class ReportAdapter extends RecyclerView.Adapter<ReportAdapter.ReportView
 
     public void setReports(List<Report> reports) {
         this.reports = reports;
+        notifyDataSetChanged();
+    }
+
+    public void setAuthorClickListener(OnAuthorClick listener) {
+        this.authorClickListener = listener;
         notifyDataSetChanged();
     }
 
@@ -91,6 +101,12 @@ public class ReportAdapter extends RecyclerView.Adapter<ReportAdapter.ReportView
         holder.location.setText(context.getString(R.string.ui_report_location, report.location));
         String authorName = report.authorName == null ? context.getString(R.string.ui_author_unknown) : report.authorName;
         holder.authorInfo.setText(context.getString(R.string.ui_report_author, authorName));
+        holder.authorInfo.setClickable(authorClickListener != null);
+        holder.authorInfo.setFocusable(authorClickListener != null);
+        holder.authorInfo.setTextColor(context.getColor(authorClickListener != null
+                ? R.color.fixora_blue : R.color.fixora_text_secondary));
+        holder.authorInfo.setOnClickListener(authorClickListener == null
+                ? null : view -> authorClickListener.onClick(report));
         ReportUi.bindStatus(holder.status, report.status);
 
         boolean showVoteButtons = voteListener != null && votingEnabled;

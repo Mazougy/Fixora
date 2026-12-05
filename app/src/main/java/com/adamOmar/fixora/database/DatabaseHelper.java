@@ -8,11 +8,13 @@ import android.database.sqlite.SQLiteOpenHelper;
 import android.os.Handler;
 import android.os.Looper;
 
+import com.adamOmar.fixora.R;
 import com.adamOmar.fixora.models.Comment;
 import com.adamOmar.fixora.models.Report;
 import com.adamOmar.fixora.models.User;
 import com.adamOmar.fixora.utils.Constants;
 import com.adamOmar.fixora.utils.PasswordUtils;
+import com.adamOmar.fixora.utils.UserFacingException;
 
 import java.util.ArrayList;
 import java.util.Date;
@@ -22,17 +24,25 @@ import java.util.UUID;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
- * Base SQLite locale fixora.db (v1) conforme au contrat SQLite de Fixora.
+ * Base SQLite locale fixora.db (v2) conforme au contrat SQLite de Fixora.
  */
 public class DatabaseHelper extends SQLiteOpenHelper {
 
     public static final String DATABASE_NAME = "fixora.db";
-    public static final int DATABASE_VERSION = 1;
+    public static final int DATABASE_VERSION = 2;
 
     public static final String TABLE_USERS = "users";
     public static final String TABLE_REPORTS = "reports";
     public static final String TABLE_COMMENTS = "comments";
     public static final String TABLE_VOTES = "votes";
+
+    private static final String[] USER_COLUMNS = {
+            "id", "fullName", "email", "role", "institutionalId", "verified", "verificationStatus"
+    };
+    private static final String[] AUTHENTICATION_USER_COLUMNS = {
+            "id", "fullName", "email", "passwordHash", "passwordSalt", "role",
+            "institutionalId", "verified", "verificationStatus"
+    };
 
     public interface DataChangeListener {
         void onDataChanged(String entity);
@@ -105,6 +115,8 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 + "length(institutionalId) = 8 AND institutionalId NOT GLOB '*[^0-9]*'"
                 + ")), "
                 + "verified INTEGER NOT NULL DEFAULT 0 CHECK (verified IN (0, 1)), "
+                + "verificationStatus TEXT NOT NULL DEFAULT 'PENDING' "
+                + "CHECK (verificationStatus IN ('PENDING', 'VERIFIED', 'REJECTED')), "
                 + "CHECK (role NOT IN ('student', 'teacher') OR institutionalId IS NOT NULL)"
                 + ")");
 
@@ -160,7 +172,12 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-        // Migration incrémentale sans perte de données pour les versions futures.
+        if (oldVersion < 2) {
+            db.execSQL("ALTER TABLE users ADD COLUMN verificationStatus TEXT NOT NULL "
+                    + "DEFAULT 'PENDING' CHECK (verificationStatus IN ('PENDING', 'VERIFIED', 'REJECTED'))");
+            db.execSQL("UPDATE users SET verificationStatus = CASE "
+                    + "WHEN verified = 1 THEN 'VERIFIED' ELSE 'PENDING' END");
+        }
     }
 
     private void seedDefaultUsers(SQLiteDatabase db) {
@@ -198,6 +215,8 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             values.put("institutionalId", institutionalId);
         }
         values.put("verified", verified ? 1 : 0);
+        values.put("verificationStatus", verified
+                ? Constants.VERIFICATION_VERIFIED : Constants.VERIFICATION_PENDING);
         db.insertWithOnConflict(TABLE_USERS, null, values, SQLiteDatabase.CONFLICT_IGNORE);
     }
 
@@ -209,7 +228,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         SQLiteDatabase db = getReadableDatabase();
         try (Cursor cursor = db.query(
                 TABLE_USERS,
-                new String[]{"id", "fullName", "email", "passwordHash", "passwordSalt", "role", "institutionalId", "verified"},
+                AUTHENTICATION_USER_COLUMNS,
                 "email = ? COLLATE NOCASE",
                 new String[]{cleanEmail},
                 null, null, null)) {
@@ -232,7 +251,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         db.beginTransaction();
         try {
             if (getUserByEmailInternal(db, cleanEmail) != null) {
-                throw new IllegalStateException("Cette adresse e-mail est déjà inscrite.");
+                throw UserFacingException.state(R.string.ui_email_already_registered);
             }
             PasswordUtils.HashedPassword hashed = PasswordUtils.hashPassword(password);
             String userId = UUID.randomUUID().toString();
@@ -250,12 +269,15 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 values.put("institutionalId", institutionalId.trim());
             }
             values.put("verified", verified ? 1 : 0);
+            values.put("verificationStatus", verified
+                    ? Constants.VERIFICATION_VERIFIED : Constants.VERIFICATION_PENDING);
 
             db.insertOrThrow(TABLE_USERS, null, values);
             db.setTransactionSuccessful();
             notifyDataChanged(Constants.USERS);
             return new User(userId, fullName.trim(), cleanEmail, role,
-                    institutionalId == null ? null : institutionalId.trim(), verified);
+                    institutionalId == null ? null : institutionalId.trim(), verified,
+                    verified ? Constants.VERIFICATION_VERIFIED : Constants.VERIFICATION_PENDING);
         } finally {
             db.endTransaction();
         }
@@ -266,7 +288,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         SQLiteDatabase db = getReadableDatabase();
         try (Cursor cursor = db.query(
                 TABLE_USERS,
-                new String[]{"id", "fullName", "email", "role", "institutionalId", "verified"},
+                USER_COLUMNS,
                 "id = ?",
                 new String[]{userId.trim()},
                 null, null, null)) {
@@ -277,7 +299,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     private User getUserByEmailInternal(SQLiteDatabase db, String cleanEmail) {
         try (Cursor cursor = db.query(
                 TABLE_USERS,
-                new String[]{"id", "fullName", "email", "role", "institutionalId", "verified"},
+                USER_COLUMNS,
                 "email = ? COLLATE NOCASE",
                 new String[]{cleanEmail},
                 null, null, null)) {
@@ -290,9 +312,9 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         List<User> users = new ArrayList<>();
         try (Cursor cursor = db.query(
                 TABLE_USERS,
-                new String[]{"id", "fullName", "email", "role", "institutionalId", "verified"},
-                "verified = 0 AND role IN (?, ?)",
-                new String[]{Constants.ROLE_STUDENT, Constants.ROLE_TEACHER},
+                USER_COLUMNS,
+                "verificationStatus = ? AND role IN (?, ?)",
+                new String[]{Constants.VERIFICATION_PENDING, Constants.ROLE_STUDENT, Constants.ROLE_TEACHER},
                 null, null, "fullName COLLATE NOCASE ASC")) {
             while (cursor.moveToNext()) {
                 users.add(mapUser(cursor));
@@ -306,7 +328,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         List<User> users = new ArrayList<>();
         try (Cursor cursor = db.query(
                 TABLE_USERS,
-                new String[]{"id", "fullName", "email", "role", "institutionalId", "verified"},
+                USER_COLUMNS,
                 "role = ?",
                 new String[]{role},
                 null, null, "fullName COLLATE NOCASE ASC")) {
@@ -317,9 +339,69 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return users;
     }
 
+    public List<User> getUsersForAdmin() {
+        SQLiteDatabase db = getReadableDatabase();
+        List<User> users = new ArrayList<>();
+        try (Cursor cursor = db.query(
+                TABLE_USERS,
+                USER_COLUMNS,
+                "role <> ?",
+                new String[]{Constants.ROLE_ADMIN},
+                null, null,
+                "CASE verificationStatus WHEN 'PENDING' THEN 0 "
+                        + "WHEN 'VERIFIED' THEN 1 WHEN 'REJECTED' THEN 2 ELSE 3 END, "
+                        + "fullName COLLATE NOCASE ASC")) {
+            while (cursor.moveToNext()) {
+                users.add(mapUser(cursor));
+            }
+        }
+        return users;
+    }
+
+    public User updateUserProfile(String userId, String fullName, String email) {
+        if (userId == null || userId.trim().isEmpty()) {
+            throw UserFacingException.argument(R.string.ui_user_id_invalid);
+        }
+        String cleanName = fullName == null ? "" : fullName.trim();
+        String cleanEmail = email == null ? "" : email.trim().toLowerCase(Locale.ROOT);
+        SQLiteDatabase db = getWritableDatabase();
+        db.beginTransaction();
+        try {
+            User existing = getUserById(userId.trim());
+            if (existing == null) {
+                throw UserFacingException.state(R.string.ui_profile_not_found);
+            }
+            User sameEmail = getUserByEmailInternal(db, cleanEmail);
+            if (sameEmail != null && !sameEmail.id.equals(existing.id)) {
+                throw UserFacingException.state(R.string.ui_email_already_registered);
+            }
+
+            ContentValues values = new ContentValues();
+            values.put("fullName", cleanName);
+            values.put("email", cleanEmail);
+            db.update(TABLE_USERS, values, "id = ?", new String[]{existing.id});
+
+            ContentValues reportValues = new ContentValues();
+            reportValues.put("authorName", cleanName);
+            db.update(TABLE_REPORTS, reportValues, "authorId = ?", new String[]{existing.id});
+            ContentValues commentValues = new ContentValues();
+            commentValues.put("authorName", cleanName);
+            db.update(TABLE_COMMENTS, commentValues, "authorId = ?", new String[]{existing.id});
+
+            db.setTransactionSuccessful();
+            notifyDataChanged(Constants.USERS);
+            notifyDataChanged(Constants.REPORTS);
+            notifyDataChanged(Constants.COMMENTS);
+            return new User(existing.id, cleanName, cleanEmail, existing.role,
+                    existing.institutionalId, existing.verified, existing.verificationStatus);
+        } finally {
+            db.endTransaction();
+        }
+    }
+
     public void verifyUser(String userId) {
         if (userId == null || userId.trim().isEmpty()) {
-            throw new IllegalArgumentException("Identifiant utilisateur invalide.");
+            throw UserFacingException.argument(R.string.ui_user_id_invalid);
         }
         SQLiteDatabase db = getWritableDatabase();
         db.beginTransaction();
@@ -327,11 +409,64 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             User target = getUserById(userId);
             if (target == null || (!Constants.ROLE_STUDENT.equals(target.role)
                     && !Constants.ROLE_TEACHER.equals(target.role))) {
-                throw new IllegalArgumentException("Profil étudiant ou enseignant introuvable.");
+                throw UserFacingException.argument(R.string.ui_user_profile_type_not_found);
             }
             ContentValues values = new ContentValues();
             values.put("verified", 1);
+            values.put("verificationStatus", Constants.VERIFICATION_VERIFIED);
             db.update(TABLE_USERS, values, "id = ?", new String[]{userId.trim()});
+            db.setTransactionSuccessful();
+            notifyDataChanged(Constants.USERS);
+        } finally {
+            db.endTransaction();
+        }
+    }
+
+    public void rejectUser(String userId) {
+        updateVerificationStatus(userId, Constants.VERIFICATION_REJECTED);
+    }
+
+    public void promoteToTechnician(String userId) {
+        if (userId == null || userId.trim().isEmpty()) {
+            throw UserFacingException.argument(R.string.ui_user_id_invalid);
+        }
+        SQLiteDatabase db = getWritableDatabase();
+        db.beginTransaction();
+        try {
+            User target = getUserById(userId.trim());
+            if (target == null || (!Constants.ROLE_STUDENT.equals(target.role)
+                    && !Constants.ROLE_TEACHER.equals(target.role))) {
+                throw UserFacingException.argument(R.string.ui_user_profile_type_not_found);
+            }
+            if (!target.verified || !Constants.VERIFICATION_VERIFIED.equals(target.verificationStatus)) {
+                throw UserFacingException.state(R.string.ui_verify_before_technician);
+            }
+            ContentValues values = new ContentValues();
+            values.put("role", Constants.ROLE_TECHNICIAN);
+            db.update(TABLE_USERS, values, "id = ?", new String[]{target.id});
+            db.setTransactionSuccessful();
+            notifyDataChanged(Constants.USERS);
+        } finally {
+            db.endTransaction();
+        }
+    }
+
+    private void updateVerificationStatus(String userId, String status) {
+        if (userId == null || userId.trim().isEmpty()) {
+            throw UserFacingException.argument(R.string.ui_user_id_invalid);
+        }
+        SQLiteDatabase db = getWritableDatabase();
+        db.beginTransaction();
+        try {
+            User target = getUserById(userId.trim());
+            if (target == null || (!Constants.ROLE_STUDENT.equals(target.role)
+                    && !Constants.ROLE_TEACHER.equals(target.role))) {
+                throw UserFacingException.argument(R.string.ui_user_profile_type_not_found);
+            }
+            ContentValues values = new ContentValues();
+            values.put("verified", Constants.VERIFICATION_VERIFIED.equals(status) ? 1 : 0);
+            values.put("verificationStatus", status);
+            db.update(TABLE_USERS, values, "id = ?", new String[]{target.id});
             db.setTransactionSuccessful();
             notifyDataChanged(Constants.USERS);
         } finally {
@@ -418,7 +553,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
     public void voteTransaction(String reportId, String voterId, String voterRole, int value) {
         if (value != 1 && value != -1) {
-            throw new IllegalArgumentException("Le vote doit être 1 ou -1.");
+            throw UserFacingException.argument(R.string.ui_vote_invalid);
         }
         SQLiteDatabase db = getWritableDatabase();
         db.beginTransaction();
@@ -430,7 +565,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                     new String[]{reportId, voterId},
                     null, null, null)) {
                 if (voteCursor.moveToFirst()) {
-                    throw new IllegalStateException("Vous avez déjà voté pour ce signalement.");
+                    throw UserFacingException.state(R.string.ui_vote_duplicate);
                 }
             }
 
@@ -444,7 +579,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                     new String[]{reportId},
                     null, null, null)) {
                 if (!reportCursor.moveToFirst()) {
-                    throw new IllegalStateException("Signalement introuvable.");
+                    throw UserFacingException.state(R.string.ui_report_not_found);
                 }
                 positiveVotes = reportCursor.getInt(reportCursor.getColumnIndexOrThrow("positiveVotes"));
                 negativeVotes = reportCursor.getInt(reportCursor.getColumnIndexOrThrow("negativeVotes"));
@@ -481,7 +616,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
     public void assignTechnician(String reportId, String technicianId) {
         if (technicianId == null || technicianId.trim().isEmpty()) {
-            throw new IllegalArgumentException("Identifiant de technicien invalide.");
+            throw UserFacingException.argument(R.string.ui_technician_invalid);
         }
         String cleanTechId = technicianId.trim();
 
@@ -490,14 +625,14 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         try {
             User tech = getUserById(cleanTechId);
             if (tech == null || !Constants.ROLE_TECHNICIAN.equals(tech.role)) {
-                throw new IllegalArgumentException("Identifiant de technicien invalide.");
+                throw UserFacingException.argument(R.string.ui_technician_invalid);
             }
             Report report = getReport(reportId);
             if (report == null) {
-                throw new IllegalStateException("Signalement introuvable.");
+                throw UserFacingException.state(R.string.ui_report_not_found);
             }
             if (!Constants.SUBMITTED_TO_ADMIN.equals(report.status)) {
-                throw new IllegalStateException("Seul un signalement soumis peut être affecté.");
+                throw UserFacingException.state(R.string.ui_invalid_report_state);
             }
             ContentValues values = new ContentValues();
             values.put("technicianId", cleanTechId);
@@ -517,10 +652,10 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         try {
             Report report = getReport(reportId);
             if (report == null) {
-                throw new IllegalStateException("Signalement introuvable.");
+                throw UserFacingException.state(R.string.ui_report_not_found);
             }
             if (!Constants.SUBMITTED_TO_ADMIN.equals(report.status)) {
-                throw new IllegalStateException("Seul un signalement soumis peut être rejeté.");
+                throw UserFacingException.state(R.string.ui_invalid_report_state);
             }
             ContentValues values = new ContentValues();
             values.put("status", Constants.REJECTED);
@@ -540,13 +675,13 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         try {
             Report report = getReport(reportId);
             if (report == null) {
-                throw new IllegalStateException("Signalement introuvable.");
+                throw UserFacingException.state(R.string.ui_report_not_found);
             }
             if (!currentTechnicianId.equals(report.technicianId)) {
-                throw new SecurityException("Ce signalement ne vous est pas affecté.");
+                throw UserFacingException.security(R.string.ui_technician_assignments_only);
             }
             if (!Constants.IN_PROGRESS.equals(report.status)) {
-                throw new IllegalStateException("Ce signalement n'est pas en cours.");
+                throw UserFacingException.state(R.string.ui_invalid_report_state);
             }
             ContentValues values = new ContentValues();
             values.put("status", Constants.TO_CONFIRM);
@@ -565,10 +700,10 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         try {
             Report report = getReport(reportId);
             if (report == null) {
-                throw new IllegalStateException("Signalement introuvable.");
+                throw UserFacingException.state(R.string.ui_report_not_found);
             }
             if (!Constants.TO_CONFIRM.equals(report.status)) {
-                throw new IllegalStateException("Ce signalement n'est pas en attente de confirmation.");
+                throw UserFacingException.state(R.string.ui_invalid_report_state);
             }
             ContentValues values = new ContentValues();
             values.put("status", Constants.RESOLVED);
@@ -581,17 +716,38 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         }
     }
 
+    public void reopenResolution(String reportId) {
+        SQLiteDatabase db = getWritableDatabase();
+        db.beginTransaction();
+        try {
+            Report report = getReport(reportId);
+            if (report == null) {
+                throw UserFacingException.state(R.string.ui_report_not_found);
+            }
+            if (!Constants.TO_CONFIRM.equals(report.status)) {
+                throw UserFacingException.state(R.string.ui_invalid_report_state);
+            }
+            ContentValues values = new ContentValues();
+            values.put("status", Constants.IN_PROGRESS);
+            db.update(TABLE_REPORTS, values, "id = ?", new String[]{reportId});
+            db.setTransactionSuccessful();
+            notifyDataChanged(Constants.REPORTS);
+        } finally {
+            db.endTransaction();
+        }
+    }
+
     // ==================== COMMENTAIRES ====================
 
     public void addComment(String reportId, String authorId, String authorName, String text) {
         if (text == null || text.trim().isEmpty()) {
-            throw new IllegalArgumentException("Le commentaire ne peut pas être vide.");
+            throw UserFacingException.argument(R.string.ui_comment_required);
         }
         SQLiteDatabase db = getWritableDatabase();
         db.beginTransaction();
         try {
             if (getReport(reportId) == null) {
-                throw new IllegalStateException("Signalement introuvable.");
+                throw UserFacingException.state(R.string.ui_report_not_found);
             }
             ContentValues values = new ContentValues();
             values.put("id", UUID.randomUUID().toString());
@@ -652,7 +808,8 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         int instIdx = cursor.getColumnIndexOrThrow("institutionalId");
         String institutionalId = cursor.isNull(instIdx) ? null : cursor.getString(instIdx);
         boolean verified = cursor.getInt(cursor.getColumnIndexOrThrow("verified")) == 1;
-        return new User(id, fullName, email, role, institutionalId, verified);
+        String verificationStatus = cursor.getString(cursor.getColumnIndexOrThrow("verificationStatus"));
+        return new User(id, fullName, email, role, institutionalId, verified, verificationStatus);
     }
 
     private Report mapReport(Cursor cursor) {

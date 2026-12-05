@@ -42,19 +42,15 @@
             android:layout_gravity="start"
             android:text="@string/fixora_report_open" />
 
-        <EditText
-            android:id="@+id/editTechnicianId"
+        <Spinner
+            android:id="@+id/spinnerTechnician"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
             android:background="@drawable/bg_fixora_edit_text"
-            android:hint="@string/fixora_technician_id"
-            android:importantForAutofill="no"
-            android:inputType="text|textNoSuggestions"
             android:minHeight="@dimen/fixora_touch_target"
             android:padding="12dp"
-            android:textAppearance="@style/TextAppearance.Fixora.Body"
-            android:textColorHint="@color/fixora_text_secondary" />
+            android:prompt="@string/fixora_choose_technician" />
 
         <Button
             android:id="@+id/btnAssignTechnician"
@@ -69,6 +65,15 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:text="@string/fixora_confirm_resolution" />
+
+        <Button
+            android:id="@+id/btnReopenResolution"
+            style="@style/Widget.Fixora.Button.Outlined"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/fixora_reopen_resolution"
+            android:textColor="@color/fixora_error" />
 
         <Button
             android:id="@+id/btnRejectReport"

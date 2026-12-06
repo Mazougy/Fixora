@@ -32,11 +32,38 @@
             android:layout_marginTop="6dp"
             android:textAppearance="@style/TextAppearance.Fixora.Metadata" />
 
+        <TextView
+            android:id="@+id/txtAdminUserSelf"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/admin_message_self_account"
+            android:textAppearance="@style/TextAppearance.Fixora.Metadata"
+            android:visibility="gone" />
+
+        <Spinner
+            android:id="@+id/spinnerUserRole"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_fixora_edit_text"
+            android:minHeight="@dimen/fixora_touch_target"
+            android:padding="12dp"
+            android:prompt="@string/fixora_choose_role" />
+
+        <Button
+            android:id="@+id/btnApplyUserRole"
+            style="@style/Widget.Fixora.Button.Outlined"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/fixora_apply_role" />
+
         <Button
             android:id="@+id/btnVerifyUser"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
+            android:layout_marginTop="8dp"
             android:text="@string/fixora_verify_user" />
 
         <Button
@@ -49,11 +76,12 @@
             android:textColor="@color/fixora_error" />
 
         <Button
-            android:id="@+id/btnPromoteTechnician"
+            android:id="@+id/btnDeleteUser"
             style="@style/Widget.Fixora.Button.Outlined"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="@string/fixora_promote_technician" />
+            android:text="@string/fixora_delete_user"
+            android:textColor="@color/fixora_error" />
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

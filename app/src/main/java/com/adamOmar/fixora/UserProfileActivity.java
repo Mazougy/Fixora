@@ -8,11 +8,14 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.adamOmar.fixora.adapters.ReportAdapter;
+import com.adamOmar.fixora.models.Report;
 import com.adamOmar.fixora.models.User;
+import com.adamOmar.fixora.utils.Constants;
 import com.adamOmar.fixora.utils.ReportUi;
 import com.adamOmar.fixora.utils.UserUi;
 
 import java.util.Collections;
+import java.util.List;
 
 public class UserProfileActivity extends DataActivity {
     public static final String EXTRA_USER_ID = "userId";
@@ -20,6 +23,7 @@ public class UserProfileActivity extends DataActivity {
     private TextView txtName;
     private TextView txtRole;
     private TextView txtVerification;
+    private TextView txtReportsHeader;
     private TextView txtReportsEmpty;
     private ReportAdapter adapter;
 
@@ -30,6 +34,7 @@ public class UserProfileActivity extends DataActivity {
         txtName = findViewById(R.id.txtPublicProfileName);
         txtRole = findViewById(R.id.txtPublicProfileRole);
         txtVerification = findViewById(R.id.txtPublicProfileVerification);
+        txtReportsHeader = findViewById(R.id.txtPublicProfileReportsHeader);
         txtReportsEmpty = findViewById(R.id.txtPublicProfileReportsEmpty);
         RecyclerView recycler = findViewById(R.id.recyclerPublicReports);
         adapter = new ReportAdapter(Collections.emptyList(), report -> openReport(report.id));
@@ -52,7 +57,7 @@ public class UserProfileActivity extends DataActivity {
                 return;
             }
             bindUser(user);
-            loadReports(user.id);
+            loadReports(user);
         }, error -> {
             showError(error);
             finish();
@@ -65,14 +70,31 @@ public class UserProfileActivity extends DataActivity {
         UserUi.bindVerification(txtVerification, user);
     }
 
-    private void loadReports(String userId) {
-        runData(() -> reports().getReportsByAuthor(userId), list -> {
-            adapter.setReports(list);
-            txtReportsEmpty.setVisibility(list.isEmpty() ? View.VISIBLE : View.GONE);
-        }, error -> {
-            txtReportsEmpty.setText(R.string.ui_reports_load_error);
-            txtReportsEmpty.setVisibility(View.VISIBLE);
-            showError(error);
-        });
+    private void loadReports(User user) {
+        boolean technician = Constants.ROLE_TECHNICIAN.equals(user.role);
+        txtReportsHeader.setText(technician
+                ? R.string.fixora_public_profile_completed_reports
+                : R.string.fixora_public_profile_reports);
+        if (technician) {
+            runData(() -> reports().getCompletedReportsForTechnician(user.id),
+                    list -> showReports(list, R.string.fixora_public_profile_completed_reports_empty),
+                    this::showReportsError);
+        } else {
+            runData(() -> reports().getReportsByAuthor(user.id),
+                    list -> showReports(list, R.string.fixora_public_profile_reports_empty),
+                    this::showReportsError);
+        }
+    }
+
+    private void showReports(List<Report> list, int emptyMessage) {
+        adapter.setReports(list);
+        txtReportsEmpty.setText(emptyMessage);
+        txtReportsEmpty.setVisibility(list.isEmpty() ? View.VISIBLE : View.GONE);
+    }
+
+    private void showReportsError(Exception error) {
+        txtReportsEmpty.setText(R.string.ui_reports_load_error);
+        txtReportsEmpty.setVisibility(View.VISIBLE);
+        showError(error);
     }
 }

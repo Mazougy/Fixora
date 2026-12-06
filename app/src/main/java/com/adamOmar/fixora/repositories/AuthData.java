@@ -17,4 +17,6 @@ public interface AuthData {
     void verifyUser(String userId);
     void rejectUser(String userId);
     void promoteToTechnician(String userId);
+    void updateUserRole(String userId, String role);
+    void deleteUser(String userId);
 }

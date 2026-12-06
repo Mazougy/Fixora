@@ -1,6 +1,7 @@
 package com.adamOmar.fixora;
 
 import android.app.Application;
+import android.content.Context;
 
 import com.adamOmar.fixora.database.DatabaseHelper;
 import com.adamOmar.fixora.repositories.AuthData;
@@ -14,6 +15,11 @@ public class FixoraApplication extends Application {
     private DatabaseHelper databaseHelper;
     private AuthData authRepository;
     private ReportData reportRepository;
+
+    @Override
+    protected void attachBaseContext(Context base) {
+        super.attachBaseContext(AppSettings.wrapContext(base));
+    }
 
     @Override
     public void onCreate() {

@@ -7,7 +7,7 @@ Fixora centralise les problèmes de maintenance signalés à la Faculté des sci
 ## 2. Les trois espaces
 
 - **Utilisateur** · Consulter le fil, publier après vérification du profil, commenter et voter.
-- **Administrateur** · Vérifier les profils, affecter ou rejeter les signalements soumis et confirmer les résolutions.
+- **Administrateur** · Vérifier ou supprimer les comptes, choisir leur rôle, consulter tous les techniciens et signalements avec leurs identifiants, affecter une intervention et confirmer sa résolution.
 - **Technicien** · Consulter les interventions affectées, ouvrir un détail et signaler la fin du travail.
 
 Les actions principales reprennent le bleu `#1D4ED8` en mode clair. Les titres en bleu nuit et les fonds pâles structurent les formulaires et les cartes. Les statuts restent écrits en toutes lettres. En mode sombre, le bleu clair `#A8C7FF` sert aux actions sur un fond bleu nuit. [Palette XML](../app/src/main/res/values/colors.xml)

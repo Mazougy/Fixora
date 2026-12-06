@@ -3,6 +3,7 @@ package com.adamOmar.fixora.database;
 import android.content.ContentValues;
 import android.content.Context;
 import android.database.Cursor;
+import android.database.DatabaseUtils;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
 import android.os.Handler;
@@ -345,8 +346,8 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         try (Cursor cursor = db.query(
                 TABLE_USERS,
                 USER_COLUMNS,
-                "role <> ?",
-                new String[]{Constants.ROLE_ADMIN},
+                null,
+                null,
                 null, null,
                 "CASE verificationStatus WHEN 'PENDING' THEN 0 "
                         + "WHEN 'VERIFIED' THEN 1 WHEN 'REJECTED' THEN 2 ELSE 3 END, "
@@ -427,28 +428,102 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     }
 
     public void promoteToTechnician(String userId) {
+        updateUserRole(userId, Constants.ROLE_TECHNICIAN);
+    }
+
+    public void updateUserRole(String userId, String role) {
         if (userId == null || userId.trim().isEmpty()) {
             throw UserFacingException.argument(R.string.ui_user_id_invalid);
         }
+        if (!isSupportedRole(role)) {
+            throw UserFacingException.argument(R.string.ui_role_invalid);
+        }
+
         SQLiteDatabase db = getWritableDatabase();
         db.beginTransaction();
         try {
             User target = getUserById(userId.trim());
-            if (target == null || (!Constants.ROLE_STUDENT.equals(target.role)
-                    && !Constants.ROLE_TEACHER.equals(target.role))) {
-                throw UserFacingException.argument(R.string.ui_user_profile_type_not_found);
+            if (target == null) {
+                throw UserFacingException.argument(R.string.ui_user_id_invalid);
             }
-            if (!target.verified || !Constants.VERIFICATION_VERIFIED.equals(target.verificationStatus)) {
-                throw UserFacingException.state(R.string.ui_verify_before_technician);
+            if (role.equals(target.role)) {
+                db.setTransactionSuccessful();
+                return;
             }
+            if ((Constants.ROLE_TECHNICIAN.equals(role) || Constants.ROLE_ADMIN.equals(role))
+                    && (!target.verified
+                    || !Constants.VERIFICATION_VERIFIED.equals(target.verificationStatus))) {
+                throw UserFacingException.state(R.string.ui_role_change_unverified);
+            }
+            if ((Constants.ROLE_STUDENT.equals(role) || Constants.ROLE_TEACHER.equals(role))
+                    && (target.institutionalId == null || target.institutionalId.trim().isEmpty())) {
+                throw UserFacingException.state(R.string.ui_role_requires_institutional_id);
+            }
+            if (Constants.ROLE_ADMIN.equals(target.role)
+                    && !Constants.ROLE_ADMIN.equals(role)
+                    && countUsersWithRole(db, Constants.ROLE_ADMIN) <= 1) {
+                throw UserFacingException.state(R.string.ui_last_admin_required);
+            }
+
             ContentValues values = new ContentValues();
-            values.put("role", Constants.ROLE_TECHNICIAN);
+            values.put("role", role);
             db.update(TABLE_USERS, values, "id = ?", new String[]{target.id});
             db.setTransactionSuccessful();
             notifyDataChanged(Constants.USERS);
         } finally {
             db.endTransaction();
         }
+    }
+
+    public void deleteUser(String userId) {
+        if (userId == null || userId.trim().isEmpty()) {
+            throw UserFacingException.argument(R.string.ui_user_id_invalid);
+        }
+
+        SQLiteDatabase db = getWritableDatabase();
+        db.beginTransaction();
+        try {
+            User target = getUserById(userId.trim());
+            if (target == null) {
+                throw UserFacingException.argument(R.string.ui_user_id_invalid);
+            }
+            if (Constants.ROLE_ADMIN.equals(target.role)
+                    && countUsersWithRole(db, Constants.ROLE_ADMIN) <= 1) {
+                throw UserFacingException.state(R.string.ui_last_admin_required);
+            }
+            if (hasUserReferences(db, target.id)) {
+                throw UserFacingException.state(R.string.ui_user_delete_has_activity);
+            }
+
+            db.delete(TABLE_USERS, "id = ?", new String[]{target.id});
+            db.setTransactionSuccessful();
+            notifyDataChanged(Constants.USERS);
+        } finally {
+            db.endTransaction();
+        }
+    }
+
+    private static boolean isSupportedRole(String role) {
+        return Constants.ROLE_STUDENT.equals(role)
+                || Constants.ROLE_TEACHER.equals(role)
+                || Constants.ROLE_TECHNICIAN.equals(role)
+                || Constants.ROLE_ADMIN.equals(role);
+    }
+
+    private static long countUsersWithRole(SQLiteDatabase db, String role) {
+        return DatabaseUtils.longForQuery(
+                db, "SELECT COUNT(*) FROM " + TABLE_USERS + " WHERE role = ?", new String[]{role});
+    }
+
+    private static boolean hasUserReferences(SQLiteDatabase db, String userId) {
+        long references = DatabaseUtils.longForQuery(db,
+                "SELECT "
+                        + "(SELECT COUNT(*) FROM " + TABLE_REPORTS
+                        + " WHERE authorId = ? OR technicianId = ?) + "
+                        + "(SELECT COUNT(*) FROM " + TABLE_COMMENTS + " WHERE authorId = ?) + "
+                        + "(SELECT COUNT(*) FROM " + TABLE_VOTES + " WHERE voterId = ?)",
+                new String[]{userId, userId, userId, userId});
+        return references > 0;
     }
 
     private void updateVerificationStatus(String userId, String status) {
@@ -540,9 +615,24 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         );
     }
 
+    public List<Report> getAllReportsForAdmin() {
+        return queryReports(null, null,
+                "CASE status WHEN 'TO_CONFIRM' THEN 0 WHEN 'SUBMITTED_TO_ADMIN' THEN 1 "
+                        + "WHEN 'IN_PROGRESS' THEN 2 WHEN 'PENDING_VALIDATION' THEN 3 "
+                        + "WHEN 'RESOLVED' THEN 4 ELSE 5 END, createdAt DESC");
+    }
+
     public List<Report> getReportsForTechnician(String technicianId) {
         if (technicianId == null) return new ArrayList<>();
         return queryReports("technicianId = ?", new String[]{technicianId}, "createdAt DESC");
+    }
+
+    public List<Report> getCompletedReportsForTechnician(String technicianId) {
+        if (technicianId == null) return new ArrayList<>();
+        return queryReports(
+                "technicianId = ? AND status = ?",
+                new String[]{technicianId, Constants.RESOLVED},
+                "createdAt DESC");
     }
 
     public Report getReport(String reportId) {

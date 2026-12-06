@@ -102,7 +102,9 @@ public class MainActivity extends DataActivity {
 
     private void showProfileMenu(ImageButton anchor) {
         PopupMenu popup = new PopupMenu(this, anchor);
-        popup.getMenu().add(0, 1, 0, R.string.fixora_profile_title);
+        if (currentUser != null && !Constants.ROLE_ADMIN.equals(currentUser.role)) {
+            popup.getMenu().add(0, 1, 0, R.string.fixora_profile_title);
+        }
         popup.getMenu().add(0, 2, 1, R.string.ui_settings_menu);
         popup.getMenu().add(0, 3, 2, R.string.ui_logout_menu);
         popup.setOnMenuItemClickListener(item -> {

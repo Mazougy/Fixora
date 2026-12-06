@@ -1,6 +1,7 @@
 package com.adamOmar.fixora;
 
 import android.content.Intent;
+import android.content.Context;
 import android.os.Bundle;
 import android.view.View;
 import android.view.WindowManager;
@@ -15,6 +16,7 @@ import androidx.core.view.WindowInsetsCompat;
 
 import com.adamOmar.fixora.repositories.AuthData;
 import com.adamOmar.fixora.repositories.ReportData;
+import com.adamOmar.fixora.utils.AppSettings;
 import com.adamOmar.fixora.utils.UserFacingException;
 
 import java.util.concurrent.Callable;
@@ -26,12 +28,28 @@ public abstract class DataActivity extends AppCompatActivity {
     protected static final String EXTRA_REPORT_ID = "reportId";
     protected static final String EXTRA_SCROLL_TO_COMMENTS = "scrollToComments";
     private static final ExecutorService DATA_EXECUTOR = Executors.newSingleThreadExecutor();
+    private String displayedLanguageCode;
+
+    @Override
+    protected void attachBaseContext(Context newBase) {
+        super.attachBaseContext(AppSettings.wrapContext(newBase));
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        displayedLanguageCode = new AppSettings(this).getLanguageCode();
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
         getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        String selectedLanguageCode = new AppSettings(this).getLanguageCode();
+        if (!selectedLanguageCode.equals(displayedLanguageCode)) {
+            recreate();
+        }
     }
 
     @Override

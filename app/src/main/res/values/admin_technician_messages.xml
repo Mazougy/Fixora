@@ -29,4 +29,18 @@
     <string name="admin_message_technicians_error">Impossible de charger les techniciens.</string>
     <string name="admin_message_technician_required">Aucun technicien disponible pour cette affectation.</string>
     <string name="admin_message_resolution_reopened">L’intervention repasse en cours pour une nouvelle vérification.</string>
+    <string name="admin_message_empty_technicians">Aucun technicien enregistré.</string>
+    <string name="admin_message_technician_choice">%1$s · N° %2$s</string>
+    <string name="admin_message_report_id">Signalement n° %1$s</string>
+    <string name="admin_message_report_assigned_to">Technicien affecté : %1$s</string>
+    <string name="admin_message_report_unassigned">Aucun technicien affecté</string>
+    <string name="admin_message_user_role_updated">Rôle du compte mis à jour.</string>
+    <string name="admin_message_user_deleted">Compte supprimé.</string>
+    <string name="admin_message_role_dialog_title">Changer le rôle de ce compte ?</string>
+    <string name="admin_message_role_dialog_body">Le rôle passera de « %1$s » à « %2$s ».</string>
+    <string name="admin_message_delete_dialog_title">Supprimer ce compte ?</string>
+    <string name="admin_message_delete_dialog_body">Le compte de %1$s sera supprimé si aucun signalement, commentaire, vote ou affectation n’y est lié.</string>
+    <string name="admin_message_self_account">Compte administrateur connecté</string>
+    <string name="admin_message_technician_id">Technicien n° %1$s</string>
+    <string name="admin_message_role_unchanged">Ce rôle est déjà appliqué.</string>
 </resources>

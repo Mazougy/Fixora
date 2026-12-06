@@ -173,6 +173,103 @@ public class SqliteRepositoryIntegrationTest {
         verifyVersionOneMigrationPreservesUsers();
     }
 
+    @Test
+    public void adminCanVerifyChangeRoleAndDeleteAccountWithoutHistory() {
+        authRepository.register("Compte Test Temporaire", "temporaire" + INSTITUTIONAL_DOMAIN,
+                "Student123!", "10203040", Constants.ROLE_STUDENT);
+        User temporary = authRepository.login(
+                "temporaire" + INSTITUTIONAL_DOMAIN, "Student123!");
+        assertNotNull(temporary);
+        authRepository.logout();
+
+        User admin = authRepository.login("admin" + INSTITUTIONAL_DOMAIN, "Admin123!");
+        assertNotNull(admin);
+        authRepository.verifyUser(temporary.id);
+        authRepository.updateUserRole(temporary.id, Constants.ROLE_TEACHER);
+
+        User updated = databaseHelper.getUserById(temporary.id);
+        assertNotNull(updated);
+        assertTrue(updated.verified);
+        assertEquals(Constants.ROLE_TEACHER, updated.role);
+        assertEquals(Constants.VERIFICATION_VERIFIED, updated.verificationStatus);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> authRepository.updateUserRole(temporary.id, "unknown"));
+        assertThrows(SecurityException.class,
+                () -> authRepository.updateUserRole(admin.id, Constants.ROLE_TECHNICIAN));
+        assertThrows(SecurityException.class, () -> authRepository.deleteUser(admin.id));
+        assertThrows(IllegalStateException.class,
+                () -> databaseHelper.updateUserRole(admin.id, Constants.ROLE_TECHNICIAN));
+
+        authRepository.deleteUser(temporary.id);
+        assertNull(databaseHelper.getUserById(temporary.id));
+    }
+
+    @Test
+    public void referencedAccountCannotBeDeletedAndReportsRemainIntact() {
+        User teacher = authRepository.login("enseignant" + INSTITUTIONAL_DOMAIN, "Teacher123!");
+        assertNotNull(teacher);
+        Report report = new Report();
+        report.title = "Tableau endommagé";
+        report.description = "Le tableau de la salle B12 est fissuré.";
+        report.location = "Salle B12";
+        report.observedAt = "Aujourd'hui";
+        report.photoUrl = "";
+        reportRepository.createReport(report);
+        authRepository.logout();
+
+        User admin = authRepository.login("admin" + INSTITUTIONAL_DOMAIN, "Admin123!");
+        assertNotNull(admin);
+        assertThrows(IllegalStateException.class,
+                () -> authRepository.deleteUser(teacher.id));
+        assertNotNull(databaseHelper.getReport(report.id));
+        assertEquals(teacher.id, databaseHelper.getReport(report.id).authorId);
+    }
+
+    @Test
+    public void adminSeesAllReportsAndTechnicianProfileOnlyShowsCompletedAssignments() {
+        User teacher = authRepository.login("enseignant" + INSTITUTIONAL_DOMAIN, "Teacher123!");
+        assertNotNull(teacher);
+        Report report = new Report();
+        report.title = "Projecteur hors service";
+        report.description = "Le projecteur de la salle C04 ne s'allume plus.";
+        report.location = "Salle C04";
+        report.observedAt = "Aujourd'hui";
+        report.photoUrl = "";
+        reportRepository.createReport(report);
+        authRepository.logout();
+
+        User admin = authRepository.login("admin" + INSTITUTIONAL_DOMAIN, "Admin123!");
+        assertNotNull(admin);
+        List<User> technicianDirectory = authRepository.getTechniciansForAdmin();
+        assertTrue(technicianDirectory.stream().anyMatch(user -> "tech_1".equals(user.id)));
+        assertEquals(1, reportRepository.getAllReportsForAdmin().size());
+        reportRepository.assignTechnician(report.id, "tech_1");
+        authRepository.logout();
+
+        User technician = authRepository.login("technicien1" + INSTITUTIONAL_DOMAIN, "Tech123!");
+        assertNotNull(technician);
+        assertTrue(reportRepository
+                .getCompletedReportsForTechnician(technician.id).isEmpty());
+        reportRepository.technicianFinished(report.id);
+        authRepository.logout();
+
+        admin = authRepository.login("admin" + INSTITUTIONAL_DOMAIN, "Admin123!");
+        assertNotNull(admin);
+        reportRepository.confirmResolution(report.id);
+        authRepository.logout();
+
+        User student = authRepository.login("etudiant" + INSTITUTIONAL_DOMAIN, "Student123!");
+        assertNotNull(student);
+        assertNotNull(authRepository.getPublicUser(technician.id));
+        assertNull(authRepository.getPublicUser(admin.id));
+        List<Report> completed = reportRepository
+                .getCompletedReportsForTechnician(technician.id);
+        assertEquals(1, completed.size());
+        assertEquals(report.id, completed.get(0).id);
+        assertEquals(Constants.RESOLVED, completed.get(0).status);
+    }
+
     private void verifyVersionOneMigrationPreservesUsers() {
         String migrationDatabase = "fixora-migration-test.db";
         context.deleteDatabase(migrationDatabase);

@@ -42,6 +42,18 @@ public class ReportRepository implements ReportData {
     }
 
     @Override
+    public List<Report> getAllReportsForAdmin() {
+        requireRole(Constants.ROLE_ADMIN);
+        return databaseHelper.getAllReportsForAdmin();
+    }
+
+    @Override
+    public List<Report> getCompletedReportsForTechnician(String technicianId) {
+        requireAuthenticatedUser();
+        return databaseHelper.getCompletedReportsForTechnician(technicianId);
+    }
+
+    @Override
     public List<Report> getReportsForTechnician(String technicianId) {
         User currentUser = requireRole(Constants.ROLE_TECHNICIAN);
         if (!currentUser.id.equals(technicianId)) {

@@ -68,6 +68,7 @@ public class SettingsActivity extends DataActivity {
                 String selectedLanguage = AppSettings.languageCodeAt(position);
                 if (!selectedLanguage.equals(appSettings.getLanguageCode())) {
                     appSettings.setLanguageCode(selectedLanguage);
+                    recreate();
                 }
             }
 

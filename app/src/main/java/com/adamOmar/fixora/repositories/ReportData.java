@@ -9,6 +9,8 @@ public interface ReportData {
     List<Report> getReports();
     List<Report> getReportsByAuthor(String authorId);
     List<Report> getReportsForAdmin();
+    List<Report> getAllReportsForAdmin();
+    List<Report> getCompletedReportsForTechnician(String technicianId);
     List<Report> getReportsForTechnician(String technicianId);
     Report getReport(String reportId);
     List<Comment> getComments(String reportId);

@@ -75,6 +75,20 @@
     <string name="fixora_choose_technician">Choisir un technicien</string>
     <string name="fixora_reopen_resolution">Le problème persiste</string>
 
+    <string name="fixora_admin_users_help">Vérifiez les profils, ajustez leur rôle ou supprimez les comptes non réels.</string>
+    <string name="fixora_admin_technicians_header">Techniciens et affectation des signalements</string>
+    <string name="fixora_admin_technicians_help">Consultez tous les techniciens et tous les signalements. Un signalement est affectable lorsqu’il est à traiter.</string>
+    <string name="fixora_admin_technician_directory">Tous les techniciens</string>
+    <string name="fixora_admin_report_actions_help">Choisir le technicien puis confirmer l’affectation.</string>
+    <string name="fixora_choose_role">Choisir le rôle</string>
+    <string name="fixora_apply_role">Appliquer le rôle</string>
+    <string name="fixora_delete_user">Supprimer le compte</string>
+    <string name="fixora_cancel">Annuler</string>
+    <string name="fixora_confirm">Confirmer</string>
+    <string name="fixora_public_profile_completed_reports">Interventions terminées</string>
+    <string name="fixora_public_profile_completed_reports_empty">Aucune intervention terminée par ce technicien.</string>
+    <string name="fixora_current_role">Rôle actuel</string>
+
     <string-array name="language_names">
         <item>Français</item>
         <item>English</item>

@@ -81,7 +81,7 @@ CREATE INDEX comments_by_report ON comments (reportId, createdAt);
 
 `institutionalId` est du texte pour préserver les zéros au début. `technicianId` vaut `NULL` avant l’affectation. `observedAt` conserve la date et l’heure du constat au format local `yyyy-MM-dd'T'HH:mm:ss`. Les anciennes valeurs textuelles restent lisibles. `photoUrl` vaut une chaîne vide lorsque l’utilisateur ne choisit aucune photo. Sinon, elle contient une image JPEG sous la forme `data:image/jpeg;base64,…`. `User.id` identifie le profil. `Comment.id` et `Comment.reportId` identifient les lignes de commentaire et leur signalement.
 
-Les valeurs de `verificationStatus` signifient `PENDING` pour une demande à contrôler, `VERIFIED` pour un compte reconnu réel et `REJECTED` pour un compte refusé. Le champ historique `verified` reste synchronisé avec ce statut pour compatibilité. Seuls les profils `student` et `teacher` passent par cette vérification. Une promotion en `technician` exige un profil vérifié.
+Les valeurs de `verificationStatus` signifient `PENDING` pour une demande à contrôler, `VERIFIED` pour un compte reconnu réel et `REJECTED` pour un compte refusé. Le champ historique `verified` reste synchronisé avec ce statut pour compatibilité. Seuls les profils `student` et `teacher` passent par la vérification initiale. L’attribution des rôles `technician` et `admin` exige un compte vérifié. Le dernier administrateur est protégé et un administrateur ne peut pas modifier son propre rôle ni supprimer son propre compte.
 
 ## Signatures Java
 
@@ -96,13 +96,15 @@ Les méthodes sont synchrones et les activités les exécutent en arrière-plan.
 | `User getCurrentUser()` | Relit le profil de la session et renvoie `null` si la session est absente ou si le profil a été supprimé. |
 | `void logout()` | Efface l’identifiant de session. |
 | `List<User> getUnverifiedUsers()` | Réservée à l’admin. Renvoie les étudiants et enseignants dont `verificationStatus = PENDING`, triés par nom. |
-| `List<User> getUsersForAdmin()` | Réservée à l’admin. Renvoie les profils avec priorité aux comptes en attente, puis vérifiés et refusés. |
+| `List<User> getUsersForAdmin()` | Réservée à l’admin. Renvoie tous les profils avec priorité aux comptes en attente, puis vérifiés et refusés. |
 | `List<User> getTechniciansForAdmin()` | Réservée à l’admin. Renvoie les techniciens disponibles pour une affectation. |
-| `User getPublicUser(String userId)` | Réservée aux utilisateurs connectés. Renvoie les informations publiques limitées au nom, au rôle et au statut de vérification. |
+| `User getPublicUser(String userId)` | Réservée aux utilisateurs connectés. Renvoie les informations publiques limitées au nom, au rôle et au statut de vérification. Renvoie `null` pour un administrateur ou un identifiant inconnu. |
 | `void updateProfile(String userId, String fullName, String email)` | Modifie uniquement le profil connecté. Le nouvel e-mail doit être institutionnel et unique. Le nom est propagé aux signalements et commentaires existants. |
 | `void verifyUser(String userId)` | Réservée à l’admin. Passe le profil étudiant ou enseignant ciblé à `verified = 1` et `verificationStatus = VERIFIED`. |
 | `void rejectUser(String userId)` | Réservée à l’admin. Passe le profil étudiant ou enseignant ciblé à `verified = 0` et `verificationStatus = REJECTED`. |
-| `void promoteToTechnician(String userId)` | Réservée à l’admin. Change en `technician` un utilisateur `student` ou `teacher` déjà vérifié. |
+| `void promoteToTechnician(String userId)` | Réservée à l’admin. Alias métier de `updateUserRole(userId, "technician")`. |
+| `void updateUserRole(String userId, String role)` | Réservée à l’admin. Accepte `student`, `teacher`, `technician` ou `admin`. Refuse de modifier le rôle de l’admin connecté, un compte non vérifié vers `technician` ou `admin`, et la rétrogradation du dernier administrateur. |
+| `void deleteUser(String userId)` | Réservée à l’admin. Refuse la suppression de l’admin connecté, du dernier administrateur et de tout compte référencé par un signalement, un commentaire, un vote ou une affectation. Un compte sans historique est supprimé définitivement. |
 
 Normaliser l’e-mail avec `trim()` et `toLowerCase(Locale.ROOT)` et valider le domaine institutionnel. À l’inscription, le nom complet comporte au moins 10 caractères et un espace, le numéro d’inscription exactement 8 chiffres et le mot de passe au moins 6 caractères, comme dans le formulaire. Conserver les caractères tels quels dans le mot de passe. Enregistrer un sel aléatoire unique de 16 octets et un résultat PBKDF2-HMAC-SHA256 de 32 octets avec 600 000 itérations, encodés en Base64 dans les deux champs prévus. Conserver dans `SharedPreferences` l’identifiant de la session pour la rouvrir après un redémarrage et relire le rôle et la vérification dans SQLite.
 
@@ -112,7 +114,9 @@ Normaliser l’e-mail avec `trim()` et `toLowerCase(Locale.ROOT)` et valider le 
 | --- | --- |
 | `List<Report> getReports()` | Fil accessible aux utilisateurs authentifiés, du plus récent au plus ancien. |
 | `List<Report> getReportsByAuthor(String authorId)` | Signalements de l’auteur, du plus récent au plus ancien. |
-| `List<Report> getReportsForAdmin()` | Pour l’admin, signalements `SUBMITTED_TO_ADMIN` ou `TO_CONFIRM`, du plus récent au plus ancien. |
+| `List<Report> getReportsForAdmin()` | File d’actions de l’admin, limitée aux signalements `SUBMITTED_TO_ADMIN` ou `TO_CONFIRM`, du plus récent au plus ancien. |
+| `List<Report> getAllReportsForAdmin()` | Catalogue complet de l’admin. Renvoie tous les signalements, en priorisant `TO_CONFIRM`, puis `SUBMITTED_TO_ADMIN`, `IN_PROGRESS`, `PENDING_VALIDATION` et `RESOLVED`. |
+| `List<Report> getCompletedReportsForTechnician(String technicianId)` | Profil public d’un technicien connecté. Renvoie uniquement les signalements `RESOLVED` qui lui sont affectés. |
 | `List<Report> getReportsForTechnician(String technicianId)` | Pour le technicien connecté, ses interventions affectées, du plus récent au plus ancien. |
 | `Report getReport(String reportId)` | Détail du signalement par identifiant ou `null` s’il a disparu. |
 | `List<Comment> getComments(String reportId)` | Commentaires du signalement, du plus ancien au plus récent. |
@@ -141,8 +145,9 @@ La mise à jour conserve les comptes existants. `onUpgrade` ajoute la colonne `v
 4. Le relais historique Firebase, ses dépendances Gradle et sa configuration sont retirés. Aucun fichier `google-services.json` n’est requis.
 5. La base `fixora.db` contient les tables `users`, `reports`, `comments` et `votes`. Elle est créée localement au premier accès et persistée entre deux lancements.
 6. `SettingsActivity` gère le thème sombre persistant, les langues français, anglais et arabe, ainsi que la modification du nom et de l’e-mail.
-7. `UserProfileActivity` affiche un profil public limité au nom, au rôle, au badge de vérification et aux signalements de la personne.
-8. Les tests `SqliteRepositoryIntegrationTest` et `LoginRoleNavigationTest` vérifient le parcours métier, la migration, les profils et les redirections des quatre rôles sur un émulateur.
+7. `UserProfileActivity` affiche un profil public limité au nom, au rôle et au badge de vérification. Un étudiant ou enseignant montre ses publications, un technicien montre uniquement ses interventions `RESOLVED`, et un administrateur n’a pas de profil public.
+8. `AdminActivity` sépare la gestion des comptes de l’annuaire des techniciens et du catalogue complet des signalements. Chaque carte de signalement affiche son identifiant et le technicien éventuellement affecté.
+9. Les tests `SqliteRepositoryIntegrationTest` et `LoginRoleNavigationTest` vérifient le parcours métier, les rôles, les suppressions protégées, les profils, la migration et les redirections des quatre rôles sur un émulateur.
 
 ### Comptes locaux de démonstration
 
@@ -168,11 +173,12 @@ SQLite conserve les données sur chaque appareil. Les données qui étaient héb
 | Choisir une date et une heure dans les sélecteurs puis publier sans photo | Confirmation, retour au fil, date formatée et statut initial attendu. Un second signalement avec photo, puis retrait de la photo, doit aussi fonctionner. |
 | Modifier le nom et l’e-mail dans Paramètres | Le profil et les anciennes publications affichent le nouveau nom. La connexion utilise le nouvel e-mail. |
 | Changer le thème et la langue depuis la connexion puis après connexion | Les trois langues s’appliquent, l’arabe passe en RTL et le thème choisi reste actif après redémarrage. |
-| Vérifier puis promouvoir un compte réel | Le badge devient visible, le compte disparaît des profils en attente et reste promouvable en technicien par l’admin. |
+| Vérifier un compte réel puis choisir son rôle | Le badge devient visible, la liste de rôles permet de choisir étudiant, enseignant, technicien ou admin, puis le rôle est actualisé après confirmation. |
+| Supprimer un faux compte | Un compte sans historique disparaît. Un compte lié à un signalement, commentaire, vote ou affectation est conservé avec un message explicite. |
 | Rejeter un faux compte | Le badge « non réel » apparaît aux utilisateurs et la publication reste refusée. |
 | Ouvrir le détail et ajouter un commentaire | Titre, description, lieu, date, photo, statut et commentaire visibles. |
 | Publier comme étudiant et faire voter deux autres comptes | Un vote au dépôt, refus du doublon, progression vers la file admin au troisième vote positif. |
-| Affecter un technicien comme admin | « En cours » dans le fil et intervention visible dans l’espace du technicien affecté. |
-| Marquer l’intervention terminée comme technicien, puis confirmer comme admin | Statut « À confirmer » visible par tous, puis « Résolu » après contrôle. Tester aussi le retour en « En cours » lorsque le problème persiste. |
+| Ouvrir le panneau techniciens de l’admin puis affecter un technicien | Tous les techniciens et tous les signalements sont affichés avec leurs identifiants. « En cours » apparaît dans le fil et l’intervention est visible dans l’espace du technicien choisi. |
+| Marquer l’intervention terminée comme technicien, puis confirmer comme admin | Statut « À confirmer » visible par tous, puis « Résolu » après contrôle. Tester aussi le retour en « En cours » lorsque le problème persiste, puis vérifier que le profil public du technicien affiche seulement l’intervention résolue. |
 | Rejeter un autre signalement soumis | Le signalement sort de la file admin et affiche « Rejeté » dans son détail. |
 | Fermer et relancer l’application, puis répéter en mode avion | Session restaurée, signalements, commentaires et statuts toujours présents. La connexion et les opérations locales restent accessibles hors ligne. |

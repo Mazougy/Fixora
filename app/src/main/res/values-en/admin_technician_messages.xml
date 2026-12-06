@@ -26,4 +26,18 @@
     <string name="admin_message_technicians_error">Unable to load technicians.</string>
     <string name="admin_message_technician_required">No technician is available for this assignment.</string>
     <string name="admin_message_resolution_reopened">The assignment is back in progress for another check.</string>
+    <string name="admin_message_empty_technicians">No technician is registered.</string>
+    <string name="admin_message_technician_choice">%1$s · No. %2$s</string>
+    <string name="admin_message_report_id">Report no. %1$s</string>
+    <string name="admin_message_report_assigned_to">Assigned technician: %1$s</string>
+    <string name="admin_message_report_unassigned">No technician assigned</string>
+    <string name="admin_message_user_role_updated">Account role updated.</string>
+    <string name="admin_message_user_deleted">Account deleted.</string>
+    <string name="admin_message_role_dialog_title">Change this account role?</string>
+    <string name="admin_message_role_dialog_body">The role will change from “%1$s” to “%2$s”.</string>
+    <string name="admin_message_delete_dialog_title">Delete this account?</string>
+    <string name="admin_message_delete_dialog_body">%1$s will be deleted if the account has no report, comment, vote or assignment history.</string>
+    <string name="admin_message_self_account">Signed-in administrator account</string>
+    <string name="admin_message_technician_id">Technician no. %1$s</string>
+    <string name="admin_message_role_unchanged">This role is already active.</string>
 </resources>

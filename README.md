@@ -10,11 +10,12 @@ L’application fonctionne avec SQLite sur l’appareil. Une fois la base créé
 - Redirection selon le rôle `student`, `teacher`, `admin` ou `technician`.
 - Fil des signalements, votes, commentaires et détails.
 - Date et heure choisies avec des sélecteurs et photo de constat facultative.
-- Profils publics limités au nom, au rôle, au badge et aux signalements.
+- Profils publics limités au nom, au rôle et au badge. Le technicien expose seulement ses interventions résolues et l’administrateur n’a pas de profil public.
 - Modification du nom et de l’e-mail dans Paramètres.
 - Thème clair ou sombre persistant et interface en français, anglais ou arabe avec RTL.
-- Vérification ou rejet des comptes par l’administrateur et promotion des comptes vérifiés en techniciens.
-- Affectation des interventions, prise en charge par le technicien et contrôle final par l’admin.
+- Gestion des comptes par l’administrateur avec vérification, choix du rôle, rejet et suppression sécurisée des comptes sans historique.
+- Annuaire des techniciens, catalogue complet des signalements avec identifiants et affectation par liste puis confirmation.
+- Prise en charge par le technicien et contrôle final par l’admin.
 - Restauration de la session et conservation des données après fermeture de l’application.
 
 ## Architecture
@@ -57,7 +58,7 @@ git clone --branch android-sqlite-ui https://github.com/Mazougy/Fixora.git
 ./gradlew :app:connectedDebugAndroidTest
 ```
 
-Les tests instrumentés couvrent l’inscription, la connexion, le refus d’un mauvais mot de passe, les redirections par rôle, les signalements, les commentaires, les votes, l’administration, la vérification et le rejet des comptes, la promotion en technicien, le contrôle final d’une intervention, la persistance après réouverture de SQLite et la migration d’une base v1 vers v2.
+Les tests instrumentés couvrent l’inscription, la connexion, le refus d’un mauvais mot de passe, les redirections par rôle, les signalements, les commentaires, les votes, la vérification des comptes, le changement de rôle, la suppression sécurisée, l’accès de l’admin à tous les signalements, le filtrage du profil public technicien, le contrôle final d’une intervention, la persistance après réouverture de SQLite et la migration d’une base v1 vers v2.
 
 ## Comptes de démonstration
 

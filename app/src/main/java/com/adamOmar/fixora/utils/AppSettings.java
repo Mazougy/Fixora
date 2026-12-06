@@ -2,9 +2,9 @@ package com.adamOmar.fixora.utils;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.content.res.Configuration;
 
 import androidx.appcompat.app.AppCompatDelegate;
-import androidx.core.os.LocaleListCompat;
 
 import java.util.Locale;
 
@@ -53,6 +53,18 @@ public final class AppSettings {
         applyLanguage(getLanguageCode());
     }
 
+    /** Applique la langue Fixora même lorsque l'appareil utilise une autre langue. */
+    public static Context wrapContext(Context context) {
+        SharedPreferences preferences = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        String languageCode = normalizeLanguage(
+                preferences.getString(KEY_LANGUAGE, DEFAULT_LANGUAGE));
+        Locale locale = Locale.forLanguageTag(languageCode);
+        Configuration configuration = new Configuration(context.getResources().getConfiguration());
+        configuration.setLocale(locale);
+        configuration.setLayoutDirection(locale);
+        return context.createConfigurationContext(configuration);
+    }
+
     public static int languageIndex(String languageCode) {
         if (LANGUAGE_ENGLISH.equals(normalizeLanguage(languageCode))) return 1;
         if (LANGUAGE_ARABIC.equals(normalizeLanguage(languageCode))) return 2;
@@ -72,11 +84,7 @@ public final class AppSettings {
     }
 
     private static void applyLanguage(String languageCode) {
-        LocaleListCompat locales = LocaleListCompat.forLanguageTags(languageCode);
-        if (!locales.equals(AppCompatDelegate.getApplicationLocales())) {
-            AppCompatDelegate.setApplicationLocales(locales);
-        }
-        Locale.setDefault(new Locale(languageCode));
+        Locale.setDefault(Locale.forLanguageTag(languageCode));
     }
 
     private static String normalizeLanguage(String languageCode) {

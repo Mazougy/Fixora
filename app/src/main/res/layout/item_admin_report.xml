@@ -12,9 +12,16 @@
         android:padding="16dp">
 
         <TextView
+            android:id="@+id/txtAdminReportId"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textAppearance="@style/TextAppearance.Fixora.Metadata" />
+
+        <TextView
             android:id="@+id/txtAdminReportTitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
             android:accessibilityHeading="true"
             android:textAppearance="@style/TextAppearance.Fixora.Section" />
 
@@ -31,6 +38,13 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
+            android:textAppearance="@style/TextAppearance.Fixora.Metadata" />
+
+        <TextView
+            android:id="@+id/txtAdminReportTechnician"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
             android:textAppearance="@style/TextAppearance.Fixora.Metadata" />
 
         <Button

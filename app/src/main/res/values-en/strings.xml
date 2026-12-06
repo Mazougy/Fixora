@@ -70,6 +70,20 @@
     <string name="fixora_promote_technician">Make technician</string>
     <string name="fixora_choose_technician">Choose a technician</string>
     <string name="fixora_reopen_resolution">Problem is still present</string>
+    <string name="fixora_admin_users_help">Verify profiles, adjust their role or delete accounts that are not real.</string>
+    <string name="fixora_admin_technicians_header">Technicians and report assignment</string>
+    <string name="fixora_admin_technicians_help">Browse every technician and every report. A report can be assigned while it is waiting to be handled.</string>
+    <string name="fixora_admin_technician_directory">All technicians</string>
+    <string name="fixora_admin_report_actions_help">Choose a technician, then confirm the assignment.</string>
+    <string name="fixora_choose_role">Choose role</string>
+    <string name="fixora_apply_role">Apply role</string>
+    <string name="fixora_delete_user">Delete account</string>
+    <string name="fixora_cancel">Cancel</string>
+    <string name="fixora_confirm">Confirm</string>
+    <string name="fixora_public_profile_completed_reports">Completed assignments</string>
+    <string name="fixora_public_profile_completed_reports_empty">This technician has not completed any assignment.</string>
+    <string name="fixora_current_role">Current role</string>
+
     <string-array name="language_names">
         <item>Français</item>
         <item>English</item>

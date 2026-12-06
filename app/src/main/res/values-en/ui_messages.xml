@@ -69,4 +69,10 @@
     <string name="ui_vote_invalid">The vote must be positive or negative.</string>
     <string name="ui_verify_before_technician">Verify that this profile is real first.</string>
     <string name="ui_invalid_report_state">This action is not available for the current status.</string>
+    <string name="ui_role_change_unverified">Verify this profile before assigning the technician or administrator role.</string>
+    <string name="ui_role_requires_institutional_id">This account needs an institutional ID to become a student or teacher.</string>
+    <string name="ui_last_admin_required">The last administrator cannot be deleted or demoted.</string>
+    <string name="ui_user_delete_has_activity">This account has history. Its role can be changed, but deletion is blocked.</string>
+    <string name="ui_admin_self_role_forbidden">You cannot change your own role.</string>
+    <string name="ui_admin_self_delete_forbidden">You cannot delete your own account.</string>
 </resources>

@@ -112,7 +112,10 @@ public class AuthRepository implements AuthData {
     @Override
     public User getPublicUser(String userId) {
         requireAuthenticatedUser();
-        return databaseHelper.getUserById(userId);
+        if (userId == null || userId.trim().isEmpty()) return null;
+        User user = databaseHelper.getUserById(userId);
+        if (user == null || Constants.ROLE_ADMIN.equals(user.role)) return null;
+        return user;
     }
 
     @Override
@@ -150,6 +153,24 @@ public class AuthRepository implements AuthData {
         databaseHelper.promoteToTechnician(userId);
     }
 
+    @Override
+    public void updateUserRole(String userId, String role) {
+        User admin = requireAdmin();
+        if (admin.id.equals(userId)) {
+            throw UserFacingException.security(R.string.ui_admin_self_role_forbidden);
+        }
+        databaseHelper.updateUserRole(userId, role);
+    }
+
+    @Override
+    public void deleteUser(String userId) {
+        User admin = requireAdmin();
+        if (admin.id.equals(userId)) {
+            throw UserFacingException.security(R.string.ui_admin_self_delete_forbidden);
+        }
+        databaseHelper.deleteUser(userId);
+    }
+
     private User requireAuthenticatedUser() {
         User currentUser = getCurrentUser();
         if (currentUser == null) {
@@ -158,11 +179,12 @@ public class AuthRepository implements AuthData {
         return currentUser;
     }
 
-    private void requireAdmin() {
+    private User requireAdmin() {
         User currentUser = getCurrentUser();
         if (currentUser == null || !Constants.ROLE_ADMIN.equals(currentUser.role)) {
             throw UserFacingException.security(R.string.ui_admin_only);
         }
+        return currentUser;
     }
 
     private static boolean isValidInstitutionalEmail(String cleanEmail) {

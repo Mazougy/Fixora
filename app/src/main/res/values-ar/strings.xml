@@ -70,6 +70,20 @@
     <string name="fixora_promote_technician">تعيينه تقنياً</string>
     <string name="fixora_choose_technician">اختيار تقني</string>
     <string name="fixora_reopen_resolution">المشكل ما زال قائماً</string>
+    <string name="fixora_admin_users_help">تحقق من الحسابات، وعدّل أدوارها أو احذف الحسابات غير الحقيقية.</string>
+    <string name="fixora_admin_technicians_header">التقنيون وإسناد الإبلاغات</string>
+    <string name="fixora_admin_technicians_help">استعرض جميع التقنيين وجميع الإبلاغات. يمكن إسناد الإبلاغ عندما يكون بانتظار المعالجة.</string>
+    <string name="fixora_admin_technician_directory">جميع التقنيين</string>
+    <string name="fixora_admin_report_actions_help">اختر تقنياً ثم أكد الإسناد.</string>
+    <string name="fixora_choose_role">اختيار الدور</string>
+    <string name="fixora_apply_role">تطبيق الدور</string>
+    <string name="fixora_delete_user">حذف الحساب</string>
+    <string name="fixora_cancel">إلغاء</string>
+    <string name="fixora_confirm">تأكيد</string>
+    <string name="fixora_public_profile_completed_reports">المهام المنجزة</string>
+    <string name="fixora_public_profile_completed_reports_empty">لم ينجز هذا التقني أي مهمة.</string>
+    <string name="fixora_current_role">الدور الحالي</string>
+
     <string-array name="language_names">
         <item>Français</item>
         <item>English</item>

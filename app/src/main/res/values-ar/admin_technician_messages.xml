@@ -26,4 +26,18 @@
     <string name="admin_message_technicians_error">تعذر تحميل التقنيين.</string>
     <string name="admin_message_technician_required">لا يوجد تقني متاح لهذا التكليف.</string>
     <string name="admin_message_resolution_reopened">أُعيدت المهمة إلى قيد التنفيذ لمراجعة جديدة.</string>
+    <string name="admin_message_empty_technicians">لا يوجد تقنيون مسجلون.</string>
+    <string name="admin_message_technician_choice">%1$s · رقم %2$s</string>
+    <string name="admin_message_report_id">الإبلاغ رقم %1$s</string>
+    <string name="admin_message_report_assigned_to">التقني المكلف: %1$s</string>
+    <string name="admin_message_report_unassigned">لم يتم إسناد تقني</string>
+    <string name="admin_message_user_role_updated">تم تحديث دور الحساب.</string>
+    <string name="admin_message_user_deleted">تم حذف الحساب.</string>
+    <string name="admin_message_role_dialog_title">تغيير دور هذا الحساب؟</string>
+    <string name="admin_message_role_dialog_body">سيتغير الدور من «%1$s» إلى «%2$s».</string>
+    <string name="admin_message_delete_dialog_title">حذف هذا الحساب؟</string>
+    <string name="admin_message_delete_dialog_body">سيتم حذف حساب %1$s إذا لم يكن مرتبطاً بأي إبلاغ أو تعليق أو تصويت أو تكليف.</string>
+    <string name="admin_message_self_account">حساب المسؤول المتصل</string>
+    <string name="admin_message_technician_id">التقني رقم %1$s</string>
+    <string name="admin_message_role_unchanged">هذا الدور مطبق بالفعل.</string>
 </resources>

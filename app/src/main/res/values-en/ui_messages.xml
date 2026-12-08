@@ -43,8 +43,11 @@
     <string name="ui_status_rejected">Rejected</string>
     <string name="ui_status_unknown">Unknown status</string>
     <string name="ui_comment_required">Write a comment before sending it.</string>
+    <string name="ui_comment_roles_only">This profile cannot add comments.</string>
+    <string name="ui_comment_not_found">This comment could not be found.</string>
     <string name="ui_comments_load_error">Unable to load comments.</string>
     <string name="ui_vote_saved">Vote saved.</string>
+    <string name="ui_signing_in">Signing in…</string>
     <string name="ui_verification_pending">Verification pending</string>
     <string name="ui_verification_verified">Verified profile</string>
     <string name="ui_verification_rejected">Profile not approved</string>
@@ -66,7 +69,9 @@
     <string name="ui_role_required">Access denied for this role.</string>
     <string name="ui_vote_duplicate">You have already voted on this report.</string>
     <string name="ui_vote_roles_only">Only students and teachers can vote.</string>
-    <string name="ui_vote_invalid">The vote must be positive or negative.</string>
+    <string name="ui_vote_own_report_forbidden">You cannot vote on your own report.</string>
+    <string name="ui_vote_invalid">The vote must be positive or removed.</string>
+    <string name="ui_report_delete_forbidden">You can only delete your own reports.</string>
     <string name="ui_verify_before_technician">Verify that this profile is real first.</string>
     <string name="ui_invalid_report_state">This action is not available for the current status.</string>
     <string name="ui_role_change_unverified">Verify this profile before assigning the technician or administrator role.</string>

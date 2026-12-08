@@ -16,6 +16,7 @@ public class Report {
     public String technicianId;
     public int positiveVotes;
     public int negativeVotes;
+    public int currentUserVote;
     public Date createdAt;
 
     public Report() { }

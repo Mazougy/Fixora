@@ -15,6 +15,9 @@
     <string name="admin_message_reports_error">Unable to load reports.</string>
     <string name="admin_message_technician_id_required">Enter the technician ID.</string>
     <string name="admin_message_report_assigned">Assignment created.</string>
+    <string name="admin_message_report_deleted">Report deleted.</string>
+    <string name="admin_message_delete_report_dialog_title">Delete this report?</string>
+    <string name="admin_message_delete_report_dialog_body">“%1$s” and all its comments will be permanently deleted.</string>
     <string name="admin_message_report_rejected">Report rejected.</string>
     <string name="admin_message_resolution_confirmed">Resolution confirmed.</string>
     <string name="technician_message_access_denied">This space is reserved for technicians.</string>

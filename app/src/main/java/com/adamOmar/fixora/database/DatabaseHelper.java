@@ -19,18 +19,20 @@ import com.adamOmar.fixora.utils.UserFacingException;
 
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
- * Base SQLite locale fixora.db (v2) conforme au contrat SQLite de Fixora.
+ * Base SQLite locale fixora.db (v7) conforme au contrat SQLite de Fixora.
  */
 public class DatabaseHelper extends SQLiteOpenHelper {
 
     public static final String DATABASE_NAME = "fixora.db";
-    public static final int DATABASE_VERSION = 2;
+    public static final int DATABASE_VERSION = 7;
 
     public static final String TABLE_USERS = "users";
     public static final String TABLE_REPORTS = "reports";
@@ -44,6 +46,21 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             "id", "fullName", "email", "passwordHash", "passwordSalt", "role",
             "institutionalId", "verified", "verificationStatus"
     };
+    private static final String ADMIN_PASSWORD_HASH =
+            "pbkdf2-sha256$150000$9qfCko29x/6c15UpinNeaDyZysaDEia7ugjSd5i7/CI=";
+    private static final String ADMIN_PASSWORD_SALT = "flM2GnwcEmRaoQTqAjj2vg==";
+    private static final String TECHNICIAN_1_PASSWORD_HASH =
+            "pbkdf2-sha256$150000$58LmvrCLLk0+4Jnk5Jt4r0gEWU1lBkeezixfIoI9fKE=";
+    private static final String TECHNICIAN_1_PASSWORD_SALT = "wMhxwgrIzgPlah146O80pQ==";
+    private static final String TECHNICIAN_2_PASSWORD_HASH =
+            "pbkdf2-sha256$150000$6f9hUbBQyaHeqZ3DYNgK0oWu88puhpmNeHBb81mVBo0=";
+    private static final String TECHNICIAN_2_PASSWORD_SALT = "0tDn4NlxiTN++0Qj/6T1Ow==";
+    private static final String STUDENT_PASSWORD_HASH =
+            "pbkdf2-sha256$150000$4cBkWIFNCcYn4HIfXV+8Y0GCV/B9qO9BWb43PbwqmdE=";
+    private static final String STUDENT_PASSWORD_SALT = "GxdjrtOKJx+SVmS2nJNxUw==";
+    private static final String TEACHER_PASSWORD_HASH =
+            "pbkdf2-sha256$150000$cT9J6xs/XB3wlWcCqxCBNDbDfzDpTiMzWzSDJqm8iJk=";
+    private static final String TEACHER_PASSWORD_SALT = "qjjgm/B5lvulc1V7gZytcA==";
 
     public interface DataChangeListener {
         void onDataChanged(String entity);
@@ -154,13 +171,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 + "createdAt INTEGER NOT NULL CHECK (createdAt > 0)"
                 + ")");
 
-        db.execSQL("CREATE TABLE votes ("
-                + "reportId TEXT NOT NULL REFERENCES reports(id) ON DELETE CASCADE, "
-                + "voterId TEXT NOT NULL REFERENCES users(id) ON DELETE RESTRICT, "
-                + "voterRole TEXT NOT NULL CHECK (voterRole IN ('student', 'teacher')), "
-                + "value INTEGER NOT NULL CHECK (value IN (-1, 1)), "
-                + "PRIMARY KEY (reportId, voterId)"
-                + ")");
+        createVotesTable(db);
 
         db.execSQL("CREATE INDEX reports_by_creation ON reports (createdAt DESC)");
         db.execSQL("CREATE INDEX reports_by_author ON reports (authorId, createdAt DESC)");
@@ -179,21 +190,94 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             db.execSQL("UPDATE users SET verificationStatus = CASE "
                     + "WHEN verified = 1 THEN 'VERIFIED' ELSE 'PENDING' END");
         }
+        if (oldVersion < 4 && tableExists(db, TABLE_REPORTS) && tableExists(db, TABLE_VOTES)) {
+            db.execSQL("DELETE FROM votes WHERE voterId = ("
+                    + "SELECT authorId FROM reports WHERE reports.id = votes.reportId"
+                    + ")");
+            db.execSQL("UPDATE reports SET "
+                    + "positiveVotes = (SELECT COUNT(*) FROM votes "
+                    + "WHERE votes.reportId = reports.id AND votes.value = 1), "
+                    + "negativeVotes = (SELECT COUNT(*) FROM votes "
+                    + "WHERE votes.reportId = reports.id AND votes.value = -1)");
+            db.execSQL("UPDATE reports SET status = 'PENDING_VALIDATION' "
+                    + "WHERE status = 'SUBMITTED_TO_ADMIN' AND authorRole = 'student' "
+                    + "AND positiveVotes < 3");
+        }
+        if (oldVersion < 5 && tableExists(db, TABLE_REPORTS) && tableExists(db, TABLE_VOTES)) {
+            db.execSQL("DELETE FROM votes WHERE value = -1");
+            db.execSQL("UPDATE reports SET "
+                    + "positiveVotes = (SELECT COUNT(*) FROM votes "
+                    + "WHERE votes.reportId = reports.id AND votes.value = 1), "
+                    + "negativeVotes = 0");
+            db.execSQL("UPDATE reports SET status = 'PENDING_VALIDATION' "
+                    + "WHERE status = 'SUBMITTED_TO_ADMIN' AND authorRole = 'student' "
+                    + "AND positiveVotes < 3");
+        }
+        if (oldVersion < 6 && tableExists(db, TABLE_REPORTS) && tableExists(db, TABLE_VOTES)) {
+            db.execSQL("DELETE FROM votes WHERE voterId = ("
+                    + "SELECT authorId FROM reports WHERE reports.id = votes.reportId"
+                    + ")");
+            db.execSQL("UPDATE reports SET "
+                    + "positiveVotes = (SELECT COUNT(*) FROM votes "
+                    + "WHERE votes.reportId = reports.id AND votes.value = 1), "
+                    + "negativeVotes = 0");
+            db.execSQL("UPDATE reports SET status = 'PENDING_VALIDATION' "
+                    + "WHERE status = 'SUBMITTED_TO_ADMIN' AND authorRole = 'student' "
+                    + "AND positiveVotes < 3");
+        }
+        if (oldVersion < 6 && tableExists(db, TABLE_USERS)) {
+            refreshSeedPassword(db, "admin_1", ADMIN_PASSWORD_HASH, ADMIN_PASSWORD_SALT);
+            refreshSeedPassword(db, "tech_1", TECHNICIAN_1_PASSWORD_HASH, TECHNICIAN_1_PASSWORD_SALT);
+            refreshSeedPassword(db, "tech_2", TECHNICIAN_2_PASSWORD_HASH, TECHNICIAN_2_PASSWORD_SALT);
+            refreshSeedPassword(db, "student_1", STUDENT_PASSWORD_HASH, STUDENT_PASSWORD_SALT);
+            refreshSeedPassword(db, "teacher_1", TEACHER_PASSWORD_HASH, TEACHER_PASSWORD_SALT);
+        }
+        if (oldVersion < 7 && tableExists(db, TABLE_REPORTS) && tableExists(db, TABLE_VOTES)) {
+            db.execSQL("INSERT OR REPLACE INTO votes (reportId, voterId, voterRole, value) "
+                    + "SELECT id, authorId, authorRole, 1 FROM reports");
+            db.execSQL("UPDATE reports SET "
+                    + "positiveVotes = (SELECT COUNT(*) FROM votes "
+                    + "WHERE votes.reportId = reports.id AND votes.value = 1), "
+                    + "negativeVotes = 0");
+            db.execSQL("UPDATE reports SET status = 'SUBMITTED_TO_ADMIN' "
+                    + "WHERE status = 'PENDING_VALIDATION' AND positiveVotes >= 3");
+        }
+    }
+
+    private static boolean tableExists(SQLiteDatabase db, String tableName) {
+        return DatabaseUtils.longForQuery(db,
+                "SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = ?",
+                new String[]{tableName}) > 0;
+    }
+
+    private void createVotesTable(SQLiteDatabase db) {
+        db.execSQL("CREATE TABLE votes ("
+                + "reportId TEXT NOT NULL REFERENCES reports(id) ON DELETE CASCADE, "
+                + "voterId TEXT NOT NULL REFERENCES users(id) ON DELETE RESTRICT, "
+                + "voterRole TEXT NOT NULL CHECK (voterRole IN ('student', 'teacher')), "
+                + "value INTEGER NOT NULL CHECK (value IN (-1, 1)), "
+                + "PRIMARY KEY (reportId, voterId)"
+                + ")");
     }
 
     private void seedDefaultUsers(SQLiteDatabase db) {
         db.beginTransaction();
         try {
             insertSeedUser(db, "admin_1", "Administrateur FSM", "admin@fsm.u-monastir.tn",
-                    "Admin123!", Constants.ROLE_ADMIN, null, true);
+                    ADMIN_PASSWORD_HASH, ADMIN_PASSWORD_SALT,
+                    Constants.ROLE_ADMIN, null, true);
             insertSeedUser(db, "tech_1", "Karim Technicien", "technicien1@fsm.u-monastir.tn",
-                    "Tech123!", Constants.ROLE_TECHNICIAN, null, true);
+                    TECHNICIAN_1_PASSWORD_HASH, TECHNICIAN_1_PASSWORD_SALT,
+                    Constants.ROLE_TECHNICIAN, null, true);
             insertSeedUser(db, "tech_2", "Sami Maintenance", "technicien2@fsm.u-monastir.tn",
-                    "Tech123!", Constants.ROLE_TECHNICIAN, null, true);
+                    TECHNICIAN_2_PASSWORD_HASH, TECHNICIAN_2_PASSWORD_SALT,
+                    Constants.ROLE_TECHNICIAN, null, true);
             insertSeedUser(db, "student_1", "Adam Etudiant", "etudiant@fsm.u-monastir.tn",
-                    "Student123!", Constants.ROLE_STUDENT, "12345678", true);
+                    STUDENT_PASSWORD_HASH, STUDENT_PASSWORD_SALT,
+                    Constants.ROLE_STUDENT, "12345678", true);
             insertSeedUser(db, "teacher_1", "Omar Enseignant", "enseignant@fsm.u-monastir.tn",
-                    "Teacher123!", Constants.ROLE_TEACHER, "87654321", true);
+                    TEACHER_PASSWORD_HASH, TEACHER_PASSWORD_SALT,
+                    Constants.ROLE_TEACHER, "87654321", true);
             db.setTransactionSuccessful();
         } finally {
             db.endTransaction();
@@ -201,14 +285,14 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     }
 
     private void insertSeedUser(SQLiteDatabase db, String id, String fullName, String email,
-                                String rawPassword, String role, String institutionalId, boolean verified) {
-        PasswordUtils.HashedPassword hashed = PasswordUtils.hashPassword(rawPassword);
+                                String passwordHash, String passwordSalt, String role,
+                                String institutionalId, boolean verified) {
         ContentValues values = new ContentValues();
         values.put("id", id);
         values.put("fullName", fullName);
         values.put("email", email.toLowerCase(Locale.ROOT));
-        values.put("passwordHash", hashed.hashBase64);
-        values.put("passwordSalt", hashed.saltBase64);
+        values.put("passwordHash", passwordHash);
+        values.put("passwordSalt", passwordSalt);
         values.put("role", role);
         if (institutionalId == null) {
             values.putNull("institutionalId");
@@ -221,12 +305,22 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         db.insertWithOnConflict(TABLE_USERS, null, values, SQLiteDatabase.CONFLICT_IGNORE);
     }
 
+    private void refreshSeedPassword(SQLiteDatabase db, String userId,
+                                     String passwordHash, String passwordSalt) {
+        ContentValues values = new ContentValues();
+        values.put("passwordHash", passwordHash);
+        values.put("passwordSalt", passwordSalt);
+        db.update(TABLE_USERS, values, "id = ?", new String[]{userId});
+    }
+
     // ==================== UTILISATEURS ====================
 
     public User authenticateUser(String email, String password) {
         if (email == null || password == null) return null;
         String cleanEmail = email.trim().toLowerCase(Locale.ROOT);
-        SQLiteDatabase db = getReadableDatabase();
+        SQLiteDatabase db = getWritableDatabase();
+        User authenticatedUser = null;
+        boolean needsPasswordUpgrade = false;
         try (Cursor cursor = db.query(
                 TABLE_USERS,
                 AUTHENTICATION_USER_COLUMNS,
@@ -241,8 +335,17 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             if (!PasswordUtils.verifyPassword(password, storedHash, storedSalt)) {
                 return null;
             }
-            return mapUser(cursor);
+            authenticatedUser = mapUser(cursor);
+            needsPasswordUpgrade = PasswordUtils.isLegacyHash(storedHash);
         }
+        if (needsPasswordUpgrade && authenticatedUser != null) {
+            PasswordUtils.HashedPassword upgraded = PasswordUtils.hashPassword(password);
+            ContentValues values = new ContentValues();
+            values.put("passwordHash", upgraded.hashBase64);
+            values.put("passwordSalt", upgraded.saltBase64);
+            db.update(TABLE_USERS, values, "id = ?", new String[]{authenticatedUser.id});
+        }
+        return authenticatedUser;
     }
 
     public User insertUser(String fullName, String email, String password,
@@ -555,7 +658,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         boolean isStudent = Constants.ROLE_STUDENT.equals(report.authorRole);
         report.id = UUID.randomUUID().toString();
         report.status = isStudent ? Constants.PENDING_VALIDATION : Constants.SUBMITTED_TO_ADMIN;
-        report.positiveVotes = isStudent ? 1 : 0;
+        report.positiveVotes = 1;
         report.negativeVotes = 0;
         report.technicianId = null;
         long now = System.currentTimeMillis();
@@ -582,14 +685,12 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
             db.insertOrThrow(TABLE_REPORTS, null, reportValues);
 
-            if (isStudent) {
-                ContentValues voteValues = new ContentValues();
-                voteValues.put("reportId", report.id);
-                voteValues.put("voterId", report.authorId);
-                voteValues.put("voterRole", report.authorRole);
-                voteValues.put("value", 1);
-                db.insertOrThrow(TABLE_VOTES, null, voteValues);
-            }
+            ContentValues initialVote = new ContentValues();
+            initialVote.put("reportId", report.id);
+            initialVote.put("voterId", report.authorId);
+            initialVote.put("voterRole", report.authorRole);
+            initialVote.put("value", 1);
+            db.insertOrThrow(TABLE_VOTES, null, initialVote);
 
             db.setTransactionSuccessful();
             notifyDataChanged(Constants.REPORTS);
@@ -641,13 +742,37 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return list.isEmpty() ? null : list.get(0);
     }
 
+    public void applyUserVoteState(List<Report> reports, String voterId) {
+        for (Report report : reports) {
+            report.currentUserVote = 0;
+        }
+        if (voterId == null || voterId.trim().isEmpty()) return;
+        Map<String, Integer> votes = new HashMap<>();
+        try (Cursor cursor = getReadableDatabase().query(
+                TABLE_VOTES,
+                new String[]{"reportId", "value"},
+                "voterId = ?",
+                new String[]{voterId},
+                null, null, null)) {
+            while (cursor.moveToNext()) {
+                votes.put(
+                        cursor.getString(cursor.getColumnIndexOrThrow("reportId")),
+                        cursor.getInt(cursor.getColumnIndexOrThrow("value")));
+            }
+        }
+        for (Report report : reports) {
+            report.currentUserVote = votes.getOrDefault(report.id, 0);
+        }
+    }
+
     public void voteTransaction(String reportId, String voterId, String voterRole, int value) {
-        if (value != 1 && value != -1) {
+        if (value != 1 && value != 0) {
             throw UserFacingException.argument(R.string.ui_vote_invalid);
         }
         SQLiteDatabase db = getWritableDatabase();
         db.beginTransaction();
         try {
+            Integer previousVote = null;
             try (Cursor voteCursor = db.query(
                     TABLE_VOTES,
                     new String[]{"value"},
@@ -655,45 +780,64 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                     new String[]{reportId, voterId},
                     null, null, null)) {
                 if (voteCursor.moveToFirst()) {
-                    throw UserFacingException.state(R.string.ui_vote_duplicate);
+                    previousVote = voteCursor.getInt(voteCursor.getColumnIndexOrThrow("value"));
                 }
             }
 
-            int positiveVotes;
-            int negativeVotes;
             String currentStatus;
+            String reportAuthorId;
             try (Cursor reportCursor = db.query(
                     TABLE_REPORTS,
-                    new String[]{"positiveVotes", "negativeVotes", "status"},
+                    new String[]{"status", "authorId"},
                     "id = ?",
                     new String[]{reportId},
                     null, null, null)) {
                 if (!reportCursor.moveToFirst()) {
                     throw UserFacingException.state(R.string.ui_report_not_found);
                 }
-                positiveVotes = reportCursor.getInt(reportCursor.getColumnIndexOrThrow("positiveVotes"));
-                negativeVotes = reportCursor.getInt(reportCursor.getColumnIndexOrThrow("negativeVotes"));
                 currentStatus = reportCursor.getString(reportCursor.getColumnIndexOrThrow("status"));
+                reportAuthorId = reportCursor.getString(reportCursor.getColumnIndexOrThrow("authorId"));
+            }
+            if (voterId != null && voterId.equals(reportAuthorId)) {
+                throw UserFacingException.security(R.string.ui_vote_own_report_forbidden);
             }
 
-            if (value == 1) {
-                positiveVotes += 1;
-            } else {
-                negativeVotes += 1;
+            if (previousVote == null && value == 0) {
+                // Nothing to change.
+            } else if (previousVote == null) {
+                ContentValues voteValues = new ContentValues();
+                voteValues.put("reportId", reportId);
+                voteValues.put("voterId", voterId);
+                voteValues.put("voterRole", voterRole);
+                voteValues.put("value", value);
+                db.insertOrThrow(TABLE_VOTES, null, voteValues);
+            } else if (value == 0) {
+                db.delete(TABLE_VOTES, "reportId = ? AND voterId = ?",
+                        new String[]{reportId, voterId});
+            } else if (previousVote != value) {
+                ContentValues voteValues = new ContentValues();
+                voteValues.put("value", value);
+                db.update(TABLE_VOTES, voteValues,
+                        "reportId = ? AND voterId = ?", new String[]{reportId, voterId});
             }
 
-            ContentValues voteValues = new ContentValues();
-            voteValues.put("reportId", reportId);
-            voteValues.put("voterId", voterId);
-            voteValues.put("voterRole", voterRole);
-            voteValues.put("value", value);
-            db.insertOrThrow(TABLE_VOTES, null, voteValues);
+            int positiveVotes = (int) DatabaseUtils.longForQuery(db,
+                    "SELECT COUNT(*) FROM " + TABLE_VOTES
+                            + " WHERE reportId = ? AND value = 1",
+                    new String[]{reportId});
+            int negativeVotes = (int) DatabaseUtils.longForQuery(db,
+                    "SELECT COUNT(*) FROM " + TABLE_VOTES
+                            + " WHERE reportId = ? AND value = -1",
+                    new String[]{reportId});
 
             ContentValues updates = new ContentValues();
             updates.put("positiveVotes", positiveVotes);
             updates.put("negativeVotes", negativeVotes);
             if (value == 1 && Constants.PENDING_VALIDATION.equals(currentStatus) && positiveVotes >= 3) {
                 updates.put("status", Constants.SUBMITTED_TO_ADMIN);
+            } else if (value == 0 && Constants.SUBMITTED_TO_ADMIN.equals(currentStatus)
+                    && positiveVotes < 3) {
+                updates.put("status", Constants.PENDING_VALIDATION);
             }
             db.update(TABLE_REPORTS, updates, "id = ?", new String[]{reportId});
 
@@ -721,7 +865,8 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             if (report == null) {
                 throw UserFacingException.state(R.string.ui_report_not_found);
             }
-            if (!Constants.SUBMITTED_TO_ADMIN.equals(report.status)) {
+            if (!Constants.PENDING_VALIDATION.equals(report.status)
+                    && !Constants.SUBMITTED_TO_ADMIN.equals(report.status)) {
                 throw UserFacingException.state(R.string.ui_invalid_report_state);
             }
             ContentValues values = new ContentValues();
@@ -827,6 +972,25 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         }
     }
 
+    public void deleteReport(String reportId) {
+        if (reportId == null || reportId.trim().isEmpty()) {
+            throw UserFacingException.state(R.string.ui_report_not_found);
+        }
+        SQLiteDatabase db = getWritableDatabase();
+        db.beginTransaction();
+        try {
+            int deleted = db.delete(TABLE_REPORTS, "id = ?", new String[]{reportId.trim()});
+            if (deleted == 0) {
+                throw UserFacingException.state(R.string.ui_report_not_found);
+            }
+            db.setTransactionSuccessful();
+            notifyDataChanged(Constants.REPORTS);
+            notifyDataChanged(Constants.COMMENTS);
+        } finally {
+            db.endTransaction();
+        }
+    }
+
     // ==================== COMMENTAIRES ====================
 
     public void addComment(String reportId, String authorId, String authorName, String text) {
@@ -870,6 +1034,24 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             }
         }
         return comments;
+    }
+
+    public void deleteComment(String commentId) {
+        if (commentId == null || commentId.trim().isEmpty()) {
+            throw UserFacingException.state(R.string.ui_comment_not_found);
+        }
+        SQLiteDatabase db = getWritableDatabase();
+        db.beginTransaction();
+        try {
+            int deleted = db.delete(TABLE_COMMENTS, "id = ?", new String[]{commentId.trim()});
+            if (deleted == 0) {
+                throw UserFacingException.state(R.string.ui_comment_not_found);
+            }
+            db.setTransactionSuccessful();
+            notifyDataChanged(Constants.COMMENTS);
+        } finally {
+            db.endTransaction();
+        }
     }
 
     // ==================== MAPPINGS ====================

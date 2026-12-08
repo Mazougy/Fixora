@@ -15,6 +15,9 @@
     <string name="admin_message_reports_error">تعذر تحميل الإبلاغات.</string>
     <string name="admin_message_technician_id_required">أدخل معرف التقني.</string>
     <string name="admin_message_report_assigned">تم تكليف التقني.</string>
+    <string name="admin_message_report_deleted">تم حذف الإبلاغ.</string>
+    <string name="admin_message_delete_report_dialog_title">حذف هذا الإبلاغ؟</string>
+    <string name="admin_message_delete_report_dialog_body">سيُحذف الإبلاغ «%1$s» وكل تعليقاته نهائياً.</string>
     <string name="admin_message_report_rejected">تم رفض الإبلاغ.</string>
     <string name="admin_message_resolution_confirmed">تم تأكيد الحل.</string>
     <string name="technician_message_access_denied">هذا الفضاء مخصص للتقنيين.</string>

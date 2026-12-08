@@ -25,14 +25,18 @@ public class ReportRepository implements ReportData {
 
     @Override
     public List<Report> getReports() {
-        requireAuthenticatedUser();
-        return databaseHelper.getReports();
+        User currentUser = requireAuthenticatedUser();
+        List<Report> reports = databaseHelper.getReports();
+        databaseHelper.applyUserVoteState(reports, currentUser.id);
+        return reports;
     }
 
     @Override
     public List<Report> getReportsByAuthor(String authorId) {
-        requireAuthenticatedUser();
-        return databaseHelper.getReportsByAuthor(authorId);
+        User currentUser = requireAuthenticatedUser();
+        List<Report> reports = databaseHelper.getReportsByAuthor(authorId);
+        databaseHelper.applyUserVoteState(reports, currentUser.id);
+        return reports;
     }
 
     @Override
@@ -64,8 +68,12 @@ public class ReportRepository implements ReportData {
 
     @Override
     public Report getReport(String reportId) {
-        requireAuthenticatedUser();
-        return databaseHelper.getReport(reportId);
+        User currentUser = requireAuthenticatedUser();
+        Report report = databaseHelper.getReport(reportId);
+        if (report != null) {
+            databaseHelper.applyUserVoteState(java.util.Collections.singletonList(report), currentUser.id);
+        }
+        return report;
     }
 
     @Override
@@ -101,10 +109,36 @@ public class ReportRepository implements ReportData {
     @Override
     public void addComment(String reportId, String uid, String name, String text) {
         User currentUser = requireAuthenticatedUser();
+        if (!Constants.ROLE_STUDENT.equals(currentUser.role)
+                && !Constants.ROLE_TEACHER.equals(currentUser.role)
+                && !Constants.ROLE_ADMIN.equals(currentUser.role)) {
+            throw UserFacingException.security(R.string.ui_comment_roles_only);
+        }
         if (isBlank(text)) {
             throw UserFacingException.argument(R.string.ui_comment_required);
         }
         databaseHelper.addComment(reportId, currentUser.id, currentUser.fullName, text);
+    }
+
+    @Override
+    public void deleteComment(String commentId) {
+        requireRole(Constants.ROLE_ADMIN);
+        databaseHelper.deleteComment(commentId);
+    }
+
+    @Override
+    public void deleteReport(String reportId) {
+        User currentUser = requireAuthenticatedUser();
+        Report report = databaseHelper.getReport(reportId);
+        if (report == null) {
+            throw UserFacingException.state(R.string.ui_report_not_found);
+        }
+        boolean canDelete = Constants.ROLE_ADMIN.equals(currentUser.role)
+                || currentUser.id.equals(report.authorId);
+        if (!canDelete) {
+            throw UserFacingException.security(R.string.ui_report_delete_forbidden);
+        }
+        databaseHelper.deleteReport(reportId);
     }
 
     @Override

@@ -16,6 +16,8 @@ public interface ReportData {
     List<Comment> getComments(String reportId);
     void createReport(Report report);
     void addComment(String reportId, String uid, String name, String text);
+    void deleteComment(String commentId);
+    void deleteReport(String reportId);
     void vote(String reportId, String uid, String role, int value);
     void assignTechnician(String reportId, String technicianId);
     void rejectReport(String reportId);

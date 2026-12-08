@@ -43,8 +43,11 @@
     <string name="ui_status_rejected">مرفوض</string>
     <string name="ui_status_unknown">حالة غير معروفة</string>
     <string name="ui_comment_required">اكتب تعليقاً قبل إرساله.</string>
+    <string name="ui_comment_roles_only">لا يمكن لهذا الحساب إضافة تعليقات.</string>
+    <string name="ui_comment_not_found">تعذر العثور على هذا التعليق.</string>
     <string name="ui_comments_load_error">تعذر تحميل التعليقات.</string>
     <string name="ui_vote_saved">تم تسجيل التصويت.</string>
+    <string name="ui_signing_in">جارٍ تسجيل الدخول…</string>
     <string name="ui_verification_pending">التحقق قيد الانتظار</string>
     <string name="ui_verification_verified">حساب موثّق</string>
     <string name="ui_verification_rejected">حساب غير معتمد</string>
@@ -66,7 +69,9 @@
     <string name="ui_role_required">تم رفض الوصول لهذا الدور.</string>
     <string name="ui_vote_duplicate">لقد صوّتت مسبقاً على هذا الإبلاغ.</string>
     <string name="ui_vote_roles_only">يمكن للطلبة والأساتذة فقط التصويت.</string>
-    <string name="ui_vote_invalid">يجب أن يكون التصويت مؤيداً أو معارضاً.</string>
+    <string name="ui_vote_own_report_forbidden">لا يمكنك التصويت على إبلاغك الشخصي.</string>
+    <string name="ui_vote_invalid">يجب أن يكون التصويت مؤيداً أو محذوفاً.</string>
+    <string name="ui_report_delete_forbidden">يمكنك حذف إبلاغاتك الشخصية فقط.</string>
     <string name="ui_verify_before_technician">تحقق أولاً من أن الحساب حقيقي.</string>
     <string name="ui_invalid_report_state">هذا الإجراء غير متاح للحالة الحالية.</string>
     <string name="ui_role_change_unverified">تحقق من هذا الحساب قبل منحه دور التقني أو المسؤول.</string>

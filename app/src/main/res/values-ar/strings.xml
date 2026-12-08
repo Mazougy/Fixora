@@ -42,6 +42,12 @@
     <string name="fixora_comments_empty">لا توجد تعليقات حالياً.</string>
     <string name="fixora_write_comment">كتابة تعليق</string>
     <string name="fixora_send_comment">إرسال</string>
+    <string name="fixora_delete">حذف</string>
+    <string name="fixora_delete_report">حذف الإبلاغ</string>
+    <string name="fixora_delete_comment">حذف</string>
+    <string name="fixora_delete_comment_dialog_title">حذف هذا التعليق؟</string>
+    <string name="fixora_delete_comment_dialog_body">سيُحذف هذا التعليق نهائياً.</string>
+    <string name="fixora_comment_deleted">تم حذف التعليق.</string>
     <string name="fixora_admin_title">فضاء الإدارة</string>
     <string name="fixora_admin_users">المستخدمون والأدوار</string>
     <string name="fixora_admin_reports">إبلاغات للتكليف أو التحقق</string>
@@ -72,7 +78,7 @@
     <string name="fixora_reopen_resolution">المشكل ما زال قائماً</string>
     <string name="fixora_admin_users_help">تحقق من الحسابات، وعدّل أدوارها أو احذف الحسابات غير الحقيقية.</string>
     <string name="fixora_admin_technicians_header">التقنيون وإسناد الإبلاغات</string>
-    <string name="fixora_admin_technicians_help">استعرض جميع التقنيين وجميع الإبلاغات. يمكن إسناد الإبلاغ عندما يكون بانتظار المعالجة.</string>
+    <string name="fixora_admin_technicians_help">استعرض جميع التقنيين وجميع الإبلاغات. يمكن إسناد أي إبلاغ غير مسند مباشرة.</string>
     <string name="fixora_admin_technician_directory">جميع التقنيين</string>
     <string name="fixora_admin_report_actions_help">اختر تقنياً ثم أكد الإسناد.</string>
     <string name="fixora_choose_role">اختيار الدور</string>

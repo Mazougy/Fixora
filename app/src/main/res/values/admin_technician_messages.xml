@@ -16,6 +16,9 @@
     <string name="admin_message_reports_error">Impossible de charger les signalements.</string>
     <string name="admin_message_technician_id_required">Saisissez l’identifiant du technicien.</string>
     <string name="admin_message_report_assigned">Intervention affectée.</string>
+    <string name="admin_message_report_deleted">Signalement supprimé.</string>
+    <string name="admin_message_delete_report_dialog_title">Supprimer ce signalement ?</string>
+    <string name="admin_message_delete_report_dialog_body">Le signalement « %1$s » et tous ses commentaires seront supprimés définitivement.</string>
     <string name="admin_message_report_rejected">Signalement rejeté.</string>
     <string name="admin_message_resolution_confirmed">Résolution confirmée.</string>
 

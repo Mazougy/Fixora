@@ -270,6 +270,65 @@ public class SqliteRepositoryIntegrationTest {
         assertEquals(Constants.RESOLVED, completed.get(0).status);
     }
 
+    @Test
+    public void adminModeratesCommentsDeletesReportsAndAssignsPendingReports() {
+        User student = authRepository.login("etudiant" + INSTITUTIONAL_DOMAIN, "Student123!");
+        assertNotNull(student);
+        Report pendingReport = new Report();
+        pendingReport.title = "Fuite au laboratoire";
+        pendingReport.description = "Une fuite lente est visible près de l'évier.";
+        pendingReport.location = "Laboratoire L12";
+        pendingReport.observedAt = "Aujourd'hui";
+        pendingReport.photoUrl = "";
+        reportRepository.createReport(pendingReport);
+        assertEquals(Constants.PENDING_VALIDATION, pendingReport.status);
+        authRepository.logout();
+
+        User admin = authRepository.login("admin" + INSTITUTIONAL_DOMAIN, "Admin123!");
+        assertNotNull(admin);
+        reportRepository.assignTechnician(pendingReport.id, "tech_1");
+        Report assignedPendingReport = reportRepository.getReport(pendingReport.id);
+        assertEquals(Constants.IN_PROGRESS, assignedPendingReport.status);
+        assertEquals("tech_1", assignedPendingReport.technicianId);
+        authRepository.logout();
+
+        User teacher = authRepository.login("enseignant" + INSTITUTIONAL_DOMAIN, "Teacher123!");
+        assertNotNull(teacher);
+        Report moderatedReport = new Report();
+        moderatedReport.title = "Affichage détérioré";
+        moderatedReport.description = "L'affichage du couloir ne fonctionne plus.";
+        moderatedReport.location = "Hall principal";
+        moderatedReport.observedAt = "Aujourd'hui";
+        moderatedReport.photoUrl = "";
+        reportRepository.createReport(moderatedReport);
+        reportRepository.addComment(moderatedReport.id, teacher.id, teacher.fullName,
+                "Commentaire à modérer");
+        Comment comment = reportRepository.getComments(moderatedReport.id).get(0);
+        assertThrows(SecurityException.class,
+                () -> reportRepository.deleteComment(comment.id));
+        assertThrows(SecurityException.class,
+                () -> reportRepository.deleteReport(moderatedReport.id));
+        authRepository.logout();
+
+        User technician = authRepository.login(
+                "technicien1" + INSTITUTIONAL_DOMAIN, "Tech123!");
+        assertNotNull(technician);
+        assertThrows(SecurityException.class,
+                () -> reportRepository.addComment(moderatedReport.id,
+                        technician.id, technician.fullName, "Réponse du technicien"));
+        authRepository.logout();
+
+        admin = authRepository.login("admin" + INSTITUTIONAL_DOMAIN, "Admin123!");
+        assertNotNull(admin);
+        reportRepository.deleteComment(comment.id);
+        assertTrue(reportRepository.getComments(moderatedReport.id).isEmpty());
+        reportRepository.addComment(moderatedReport.id, admin.id, admin.fullName,
+                "Contenu laissé avant suppression du signalement");
+        reportRepository.deleteReport(moderatedReport.id);
+        assertNull(reportRepository.getReport(moderatedReport.id));
+        assertTrue(reportRepository.getComments(moderatedReport.id).isEmpty());
+    }
+
     private void verifyVersionOneMigrationPreservesUsers() {
         String migrationDatabase = "fixora-migration-test.db";
         context.deleteDatabase(migrationDatabase);

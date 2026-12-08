@@ -50,7 +50,7 @@ public class MainActivity extends DataActivity {
 
         adapter = new ReportAdapter(Collections.emptyList(), report -> openReport(report.id),
                 report -> openReport(report.id, true),
-                (report, value) -> castVote(report.id, value));
+                this::castVote);
         adapter.setAuthorClickListener(this::openUserProfile);
         recyclerReports.setLayoutManager(new LinearLayoutManager(this));
         recyclerReports.setAdapter(adapter);
@@ -88,6 +88,7 @@ public class MainActivity extends DataActivity {
         btnAdmin.setVisibility(isAdmin ? View.VISIBLE : View.GONE);
         btnTechnician.setVisibility(isTechnician ? View.VISIBLE : View.GONE);
         btnCreateReport.setVisibility(canPublish ? View.VISIBLE : View.GONE);
+        adapter.setCurrentUserId(user.id);
         adapter.setVotingEnabled(canPublish);
 
         if (openRoleSpace) {
@@ -145,13 +146,17 @@ public class MainActivity extends DataActivity {
         });
     }
 
-    private void castVote(String reportId, int value) {
+    private void castVote(Report report, int value) {
         User voter = currentUser;
         if (voter == null || voting) return;
+        if (value == 1 && report.currentUserVote == 1) {
+            message(R.string.ui_vote_duplicate);
+            return;
+        }
 
         setVoting(true);
         runData(() -> {
-            reports().vote(reportId, voter.id, voter.role, value);
+            reports().vote(report.id, voter.id, voter.role, value);
             return null;
         }, unused -> {
             setVoting(false);

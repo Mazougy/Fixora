@@ -98,5 +98,14 @@
             android:layout_marginTop="4dp"
             android:text="@string/fixora_reject_report"
             android:textColor="@color/fixora_error" />
+
+        <Button
+            android:id="@+id/btnDeleteReport"
+            style="@style/Widget.Fixora.Button.Outlined"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/fixora_delete_report"
+            android:textColor="@color/fixora_error" />
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

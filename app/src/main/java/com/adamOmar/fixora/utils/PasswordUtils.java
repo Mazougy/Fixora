@@ -10,14 +10,16 @@ import javax.crypto.SecretKeyFactory;
 import javax.crypto.spec.PBEKeySpec;
 
 /**
- * Hachage PBKDF2-HMAC-SHA256 avec sel aléatoire de 16 octets, 32 octets de sortie et 600 000 itérations.
+ * Hachage PBKDF2-HMAC-SHA256 avec sel aléatoire et versionnement des paramètres.
  */
 public final class PasswordUtils {
 
     private static final String ALGORITHM = "PBKDF2WithHmacSHA256";
     private static final int SALT_BYTES = 16;
     private static final int HASH_BITS = 256; // 32 octets
-    private static final int ITERATIONS = 600_000;
+    private static final int CURRENT_ITERATIONS = 150_000;
+    private static final int LEGACY_ITERATIONS = 600_000;
+    private static final String PREFIX = "pbkdf2-sha256$";
 
     private PasswordUtils() { }
 
@@ -37,9 +39,9 @@ public final class PasswordUtils {
         }
         byte[] salt = new byte[SALT_BYTES];
         new SecureRandom().nextBytes(salt);
-        byte[] hash = deriveKey(password.toCharArray(), salt);
+        byte[] hash = deriveKey(password.toCharArray(), salt, CURRENT_ITERATIONS);
         return new HashedPassword(
-                Base64.getEncoder().encodeToString(hash),
+                PREFIX + CURRENT_ITERATIONS + "$" + Base64.getEncoder().encodeToString(hash),
                 Base64.getEncoder().encodeToString(salt)
         );
     }
@@ -50,16 +52,28 @@ public final class PasswordUtils {
         }
         try {
             byte[] salt = Base64.getDecoder().decode(saltBase64);
-            byte[] expectedHash = Base64.getDecoder().decode(expectedHashBase64);
-            byte[] actualHash = deriveKey(password.toCharArray(), salt);
+            int iterations = LEGACY_ITERATIONS;
+            String encodedHash = expectedHashBase64;
+            if (expectedHashBase64.startsWith(PREFIX)) {
+                int separator = expectedHashBase64.indexOf('$', PREFIX.length());
+                if (separator < 0) return false;
+                iterations = Integer.parseInt(expectedHashBase64.substring(PREFIX.length(), separator));
+                encodedHash = expectedHashBase64.substring(separator + 1);
+            }
+            byte[] expectedHash = Base64.getDecoder().decode(encodedHash);
+            byte[] actualHash = deriveKey(password.toCharArray(), salt, iterations);
             return MessageDigest.isEqual(expectedHash, actualHash);
         } catch (IllegalArgumentException e) {
             return false;
         }
     }
 
-    private static byte[] deriveKey(char[] password, byte[] salt) {
-        PBEKeySpec spec = new PBEKeySpec(password, salt, ITERATIONS, HASH_BITS);
+    public static boolean isLegacyHash(String encodedHash) {
+        return encodedHash != null && !encodedHash.startsWith(PREFIX);
+    }
+
+    private static byte[] deriveKey(char[] password, byte[] salt, int iterations) {
+        PBEKeySpec spec = new PBEKeySpec(password, salt, iterations, HASH_BITS);
         try {
             SecretKeyFactory factory = SecretKeyFactory.getInstance(ALGORITHM);
             return factory.generateSecret(spec).getEncoded();

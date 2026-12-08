@@ -42,6 +42,12 @@
     <string name="fixora_comments_empty">No comments yet.</string>
     <string name="fixora_write_comment">Write a comment</string>
     <string name="fixora_send_comment">Send</string>
+    <string name="fixora_delete">Delete</string>
+    <string name="fixora_delete_report">Delete report</string>
+    <string name="fixora_delete_comment">Delete</string>
+    <string name="fixora_delete_comment_dialog_title">Delete this comment?</string>
+    <string name="fixora_delete_comment_dialog_body">This comment will be permanently deleted.</string>
+    <string name="fixora_comment_deleted">Comment deleted.</string>
     <string name="fixora_admin_title">Admin space</string>
     <string name="fixora_admin_users">People and roles</string>
     <string name="fixora_admin_reports">Reports to assign or verify</string>
@@ -72,7 +78,7 @@
     <string name="fixora_reopen_resolution">Problem is still present</string>
     <string name="fixora_admin_users_help">Verify profiles, adjust their role or delete accounts that are not real.</string>
     <string name="fixora_admin_technicians_header">Technicians and report assignment</string>
-    <string name="fixora_admin_technicians_help">Browse every technician and every report. A report can be assigned while it is waiting to be handled.</string>
+    <string name="fixora_admin_technicians_help">Browse every technician and every report. Any unassigned report can be assigned directly.</string>
     <string name="fixora_admin_technician_directory">All technicians</string>
     <string name="fixora_admin_report_actions_help">Choose a technician, then confirm the assignment.</string>
     <string name="fixora_choose_role">Choose role</string>

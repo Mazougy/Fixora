@@ -48,8 +48,11 @@
     <string name="ui_status_unknown">Statut inconnu</string>
 
     <string name="ui_comment_required">Écrivez un commentaire avant de l’envoyer.</string>
+    <string name="ui_comment_roles_only">Ce profil ne peut pas ajouter de commentaire.</string>
+    <string name="ui_comment_not_found">Ce commentaire est introuvable.</string>
     <string name="ui_comments_load_error">Impossible de charger les commentaires.</string>
     <string name="ui_vote_saved">Vote enregistré.</string>
+    <string name="ui_signing_in">Connexion…</string>
 
     <string name="ui_verification_pending">Vérification en attente</string>
     <string name="ui_verification_verified">Profil vérifié</string>
@@ -72,7 +75,9 @@
     <string name="ui_role_required">Accès refusé pour ce rôle.</string>
     <string name="ui_vote_duplicate">Vous avez déjà voté pour ce signalement.</string>
     <string name="ui_vote_roles_only">Seuls les étudiants et enseignants peuvent voter.</string>
-    <string name="ui_vote_invalid">Le vote doit être positif ou négatif.</string>
+    <string name="ui_vote_own_report_forbidden">Vous ne pouvez pas voter pour votre propre signalement.</string>
+    <string name="ui_vote_invalid">Le vote doit être positif ou être retiré.</string>
+    <string name="ui_report_delete_forbidden">Vous ne pouvez supprimer que vos propres signalements.</string>
     <string name="ui_verify_before_technician">Vérifiez d’abord que ce profil est réel.</string>
     <string name="ui_invalid_report_state">Cette action n’est pas disponible pour le statut actuel.</string>
     <string name="ui_role_change_unverified">Vérifiez ce profil avant de lui attribuer le rôle technicien ou administrateur.</string>

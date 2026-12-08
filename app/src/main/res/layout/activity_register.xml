@@ -88,6 +88,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/fixora_form_field_gap"
                     android:hint="@string/fixora_password"
+                    app:endIconMode="password_toggle"
                     app:helperText="@string/fixora_password_help">
 
                     <com.google.android.material.textfield.TextInputEditText

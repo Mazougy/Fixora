@@ -44,6 +44,12 @@
     <string name="fixora_comments_empty">Aucun commentaire pour le moment.</string>
     <string name="fixora_write_comment">Écrire un commentaire</string>
     <string name="fixora_send_comment">Envoyer</string>
+    <string name="fixora_delete">Supprimer</string>
+    <string name="fixora_delete_report">Supprimer le signalement</string>
+    <string name="fixora_delete_comment">Supprimer</string>
+    <string name="fixora_delete_comment_dialog_title">Supprimer ce commentaire ?</string>
+    <string name="fixora_delete_comment_dialog_body">Ce commentaire sera supprimé définitivement.</string>
+    <string name="fixora_comment_deleted">Commentaire supprimé.</string>
 
     <string name="fixora_admin_title">Espace administrateur</string>
     <string name="fixora_admin_users">Utilisateurs et rôles</string>
@@ -77,7 +83,7 @@
 
     <string name="fixora_admin_users_help">Vérifiez les profils, ajustez leur rôle ou supprimez les comptes non réels.</string>
     <string name="fixora_admin_technicians_header">Techniciens et affectation des signalements</string>
-    <string name="fixora_admin_technicians_help">Consultez tous les techniciens et tous les signalements. Un signalement est affectable lorsqu’il est à traiter.</string>
+    <string name="fixora_admin_technicians_help">Consultez tous les techniciens et tous les signalements. Un signalement sans technicien peut être affecté directement.</string>
     <string name="fixora_admin_technician_directory">Tous les techniciens</string>
     <string name="fixora_admin_report_actions_help">Choisir le technicien puis confirmer l’affectation.</string>
     <string name="fixora_choose_role">Choisir le rôle</string>

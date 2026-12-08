@@ -44,6 +44,7 @@ public class ReportAdapter extends RecyclerView.Adapter<ReportAdapter.ReportView
     private final OnVoteClick voteListener;
     private boolean votingEnabled = true;
     private boolean voteInProgress;
+    private String currentUserId;
     private OnAuthorClick authorClickListener;
 
     public ReportAdapter(List<Report> reports, OnReportClick listener) {
@@ -69,6 +70,11 @@ public class ReportAdapter extends RecyclerView.Adapter<ReportAdapter.ReportView
 
     public void setAuthorClickListener(OnAuthorClick listener) {
         this.authorClickListener = listener;
+        notifyDataSetChanged();
+    }
+
+    public void setCurrentUserId(String userId) {
+        currentUserId = userId;
         notifyDataSetChanged();
     }
 
@@ -109,7 +115,8 @@ public class ReportAdapter extends RecyclerView.Adapter<ReportAdapter.ReportView
                 ? null : view -> authorClickListener.onClick(report));
         ReportUi.bindStatus(holder.status, report.status);
 
-        boolean showVoteButtons = voteListener != null && votingEnabled;
+        boolean showVoteButtons = voteListener != null && votingEnabled
+                && (currentUserId == null || !currentUserId.equals(report.authorId));
         long score = (long) report.positiveVotes - report.negativeVotes;
         String scoreLabel = context.getString(R.string.fixora_report_action_score, score);
         holder.voteCount.setText(showVoteButtons
@@ -123,8 +130,14 @@ public class ReportAdapter extends RecyclerView.Adapter<ReportAdapter.ReportView
 
         holder.btnUpvote.setVisibility(showVoteButtons ? View.VISIBLE : View.GONE);
         holder.btnDownvote.setVisibility(showVoteButtons ? View.VISIBLE : View.GONE);
-        holder.btnUpvote.setOnClickListener(showVoteButtons ? v -> voteListener.onVote(report, 1) : null);
-        holder.btnDownvote.setOnClickListener(showVoteButtons ? v -> voteListener.onVote(report, -1) : null);
+        holder.btnUpvote.setOnClickListener(showVoteButtons
+                ? v -> voteListener.onVote(report, 1) : null);
+        holder.btnDownvote.setOnClickListener(showVoteButtons
+                ? v -> {
+                    if (report.currentUserVote == 1) voteListener.onVote(report, 0);
+                } : null);
+        holder.btnUpvote.setSelected(report.currentUserVote == 1);
+        holder.btnDownvote.setSelected(report.currentUserVote == -1);
         bindVoteProgress(holder);
     }
 
@@ -138,11 +151,19 @@ public class ReportAdapter extends RecyclerView.Adapter<ReportAdapter.ReportView
     }
 
     private void bindVoteProgress(ReportViewHolder holder) {
+        int position = holder.getBindingAdapterPosition();
+        Report report = position == RecyclerView.NO_POSITION ? null : reports.get(position);
+        int currentVote = report == null ? 0 : report.currentUserVote;
         holder.btnUpvote.setEnabled(!voteInProgress);
-        holder.btnDownvote.setEnabled(!voteInProgress);
-        float alpha = voteInProgress ? 0.60f : 1f;
-        holder.btnUpvote.setAlpha(alpha);
-        holder.btnDownvote.setAlpha(alpha);
+        holder.btnDownvote.setEnabled(!voteInProgress && currentVote == 1);
+        holder.btnUpvote.setAlpha(voteInProgress ? 0.60f : currentVote == 1 ? 0.45f : 1f);
+        holder.btnDownvote.setAlpha(voteInProgress ? 0.60f : currentVote == 1 ? 1f : 0.45f);
+        Context context = holder.itemView.getContext();
+        holder.btnUpvote.setColorFilter(context.getColor(currentVote == 1
+                ? R.color.fixora_blue : R.color.fixora_report_action_on_surface));
+        holder.btnDownvote.setColorFilter(context.getColor(R.color.fixora_report_action_on_surface));
+        holder.btnUpvote.setContentDescription(context.getString(R.string.fixora_upvote));
+        holder.btnDownvote.setContentDescription(context.getString(R.string.fixora_downvote));
     }
 
     @Override

@@ -8,6 +8,9 @@ import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.TextView;
 
+import com.adamOmar.fixora.models.User;
+import com.adamOmar.fixora.utils.Constants;
+
 import java.util.Locale;
 
 public class LoginActivity extends DataActivity {
@@ -38,7 +41,7 @@ public class LoginActivity extends DataActivity {
             if (user == null) {
                 setFormEnabled(true);
             } else {
-                openHome();
+                openHome(user);
             }
         }, this::showLoginError);
     }
@@ -65,7 +68,7 @@ public class LoginActivity extends DataActivity {
                 editPassword.setError(getString(R.string.ui_invalid_credentials));
                 editPassword.requestFocus();
             } else {
-                openHome();
+                openHome(user);
             }
         }, this::showLoginError);
     }
@@ -80,14 +83,20 @@ public class LoginActivity extends DataActivity {
     }
 
     private void setFormEnabled(boolean enabled) {
+        btnLogin.setText(enabled ? R.string.fixora_sign_in : R.string.ui_signing_in);
         btnLogin.setEnabled(enabled);
         linkRegister.setEnabled(enabled);
         btnLoginSettings.setEnabled(enabled);
     }
 
-    private void openHome() {
-        Intent intent = new Intent(this, MainActivity.class);
-        intent.putExtra(MainActivity.EXTRA_OPEN_ROLE_SPACE, true);
+    private void openHome(User user) {
+        Class<?> destination = MainActivity.class;
+        if (Constants.ROLE_ADMIN.equals(user.role)) {
+            destination = AdminActivity.class;
+        } else if (Constants.ROLE_TECHNICIAN.equals(user.role)) {
+            destination = TechnicianActivity.class;
+        }
+        Intent intent = new Intent(this, destination);
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         startActivity(intent);
     }

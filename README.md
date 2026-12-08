@@ -44,7 +44,7 @@ Les fichiers principaux de la couche locale se trouvent dans :
 ## Ouvrir le projet dans Android Studio
 
 ```bash
-git clone --branch android-sqlite-ui https://github.com/Mazougy/Fixora.git
+git clone --branch main https://github.com/Mazougy/Fixora.git
 ```
 
 1. Ouvrir le dossier `Fixora` dans Android Studio avec le SDK Android 37 et le JDK 25.

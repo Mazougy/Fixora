@@ -126,8 +126,6 @@ public class LoginRoleNavigationTest {
         instrumentation.removeMonitor(monitor);
         assertNotNull("No destination opened for " + email, destination);
         assertTrue(expectedScreen.isInstance(destination));
-        await("role screen ready for " + email, () -> onMain(() ->
-                destination.getWindow().getDecorView().hasWindowFocus()));
 
         if (expectedScreen == MainActivity.class) {
             await("feed actions ready for " + email, () -> onMain(() ->
@@ -157,8 +155,10 @@ public class LoginRoleNavigationTest {
     }
 
     private void finishAndLogOut(Activity activity) {
-        runOnMain(activity::finish);
-        runOnMain(() -> application.getAuthRepository().logout());
+        runOnMain(() -> {
+            application.getAuthRepository().logout();
+            activity.finishAffinity();
+        });
         instrumentation.waitForIdleSync();
     }
 

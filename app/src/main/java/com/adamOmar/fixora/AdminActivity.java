@@ -313,6 +313,7 @@ public class AdminActivity extends DataActivity {
         View confirm = row.findViewById(R.id.btnConfirmResolution);
         View reopen = row.findViewById(R.id.btnReopenResolution);
         View details = row.findViewById(R.id.btnAdminDetails);
+        View deleteReport = row.findViewById(R.id.btnDeleteReport);
 
         reportId.setText(getString(R.string.admin_message_report_id, report.id));
         title.setText(TextUtils.isEmpty(report.title)
@@ -337,19 +338,20 @@ public class AdminActivity extends DataActivity {
         technicianSpinner.setAdapter(spinnerAdapter);
 
         boolean submitted = Constants.SUBMITTED_TO_ADMIN.equals(report.status);
+        boolean canAssign = submitted || Constants.PENDING_VALIDATION.equals(report.status);
         boolean toConfirm = Constants.TO_CONFIRM.equals(report.status);
-        int assignmentVisibility = submitted ? View.VISIBLE : View.GONE;
+        int assignmentVisibility = canAssign ? View.VISIBLE : View.GONE;
         technicianSpinner.setVisibility(assignmentVisibility);
         assign.setVisibility(assignmentVisibility);
-        reject.setVisibility(assignmentVisibility);
+        reject.setVisibility(submitted ? View.VISIBLE : View.GONE);
         confirm.setVisibility(toConfirm ? View.VISIBLE : View.GONE);
         reopen.setVisibility(toConfirm ? View.VISIBLE : View.GONE);
 
-        View[] actions = {technicianSpinner, assign, reject, confirm, reopen};
+        View[] actions = {technicianSpinner, assign, reject, confirm, reopen, deleteReport};
         setActionsEnabled(actions, !updatingReportIds.contains(report.id));
-        assign.setEnabled(submitted && !technicians.isEmpty());
+        assign.setEnabled(canAssign && !technicians.isEmpty());
 
-        if (submitted) {
+        if (canAssign) {
             assign.setOnClickListener(view -> {
                 int position = technicianSpinner.getSelectedItemPosition();
                 if (position < 0 || position >= technicians.size()) {
@@ -362,6 +364,8 @@ public class AdminActivity extends DataActivity {
                     return null;
                 }, R.string.admin_message_report_assigned);
             });
+        }
+        if (submitted) {
             reject.setOnClickListener(view -> writeReport(report.id, row, actions, () -> {
                 reports().rejectReport(report.id);
                 return null;
@@ -376,8 +380,24 @@ public class AdminActivity extends DataActivity {
                 return null;
             }, R.string.admin_message_resolution_reopened));
         }
+        deleteReport.setOnClickListener(view -> confirmDeleteReport(report, row, actions));
 
         reportsContainer.addView(row);
+    }
+
+    private void confirmDeleteReport(Report report, View row, View[] actions) {
+        String displayTitle = TextUtils.isEmpty(report.title)
+                ? getString(R.string.admin_technician_message_untitled_report) : report.title;
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.admin_message_delete_report_dialog_title)
+                .setMessage(getString(R.string.admin_message_delete_report_dialog_body, displayTitle))
+                .setNegativeButton(R.string.fixora_cancel, null)
+                .setPositiveButton(R.string.fixora_delete, (dialog, which) ->
+                        writeReport(report.id, row, actions, () -> {
+                            reports().deleteReport(report.id);
+                            return null;
+                        }, R.string.admin_message_report_deleted))
+                .show();
     }
 
     private void writeReport(String reportId, View row, View[] actions, Callable<Void> write,
@@ -398,8 +418,8 @@ public class AdminActivity extends DataActivity {
             if (!adminAuthorized) return;
             if (row.getParent() == reportsContainer) {
                 setActionsEnabled(actions, true);
-                boolean submitted = row.findViewById(R.id.spinnerTechnician).getVisibility() == View.VISIBLE;
-                row.findViewById(R.id.btnAssignTechnician).setEnabled(submitted && !technicians.isEmpty());
+                boolean canAssign = row.findViewById(R.id.spinnerTechnician).getVisibility() == View.VISIBLE;
+                row.findViewById(R.id.btnAssignTechnician).setEnabled(canAssign && !technicians.isEmpty());
             } else {
                 TextView loading = showState(reportsContainer, R.string.admin_technician_message_loading);
                 loadReports(loading);

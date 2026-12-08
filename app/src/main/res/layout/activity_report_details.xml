@@ -154,6 +154,16 @@
                         app:drawableStartCompat="@drawable/ic_fixora_report_action_comment" />
 
                 </com.adamOmar.fixora.views.ReportActionsLayout>
+
+                <Button
+                    android:id="@+id/btnDeleteReport"
+                    style="@style/Widget.Fixora.Button.Outlined"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:text="@string/fixora_delete_report"
+                    android:textColor="@color/fixora_error"
+                    android:visibility="gone" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
@@ -177,30 +187,44 @@
             android:text="@string/fixora_comments_empty"
             android:textAppearance="@style/TextAppearance.Fixora.Body" />
 
-        <com.google.android.material.textfield.TextInputLayout
-            style="@style/Widget.Fixora.Input"
+        <LinearLayout
+            android:id="@+id/commentsContainer"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:hint="@string/fixora_write_comment">
+            android:layout_marginTop="8dp"
+            android:orientation="vertical" />
 
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/editComment"
-                style="@style/Widget.Fixora.FormEditText"
+        <LinearLayout
+            android:id="@+id/commentComposer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/Widget.Fixora.Input"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:gravity="top|start"
-                android:inputType="textCapSentences|textMultiLine"
-                android:minLines="2" />
-        </com.google.android.material.textfield.TextInputLayout>
+                android:layout_marginTop="12dp"
+                android:hint="@string/fixora_write_comment">
 
-        <Button
-            android:id="@+id/btnComment"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="end"
-            android:layout_marginTop="8dp"
-            android:minHeight="@dimen/fixora_touch_target"
-            android:text="@string/fixora_send_comment" />
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/editComment"
+                    style="@style/Widget.Fixora.FormEditText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="top|start"
+                    android:inputType="textCapSentences|textMultiLine"
+                    android:minLines="2" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <Button
+                android:id="@+id/btnComment"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="end"
+                android:layout_marginTop="8dp"
+                android:minHeight="@dimen/fixora_touch_target"
+                android:text="@string/fixora_send_comment" />
+        </LinearLayout>
     </LinearLayout>
 </ScrollView>

@@ -1,14 +1,14 @@
 # Contrat SQLite de Fixora
 
-Ce contrat relie les activités Android d’Adam à la couche SQLite d’Omar. Les interfaces Java définissent les signatures utilisées par les écrans. Le schéma et les signatures ci-dessous sont intégrés et validés par les tests instrumentés de la branche `android-sqlite-ui`. [AuthData.java](../app/src/main/java/com/adamOmar/fixora/repositories/AuthData.java) · [ReportData.java](../app/src/main/java/com/adamOmar/fixora/repositories/ReportData.java)
+Ce contrat relie les activités Android d’Adam à la couche SQLite d’Omar. Les interfaces Java définissent les signatures utilisées par les écrans. Le schéma et les signatures ci-dessous sont intégrés et validés par les tests instrumentés du projet. [AuthData.java](../app/src/main/java/com/adamOmar/fixora/repositories/AuthData.java) · [ReportData.java](../app/src/main/java/com/adamOmar/fixora/repositories/ReportData.java)
 
 ```text
 Activités Java et layouts XML → AuthRepository et ReportRepository → DatabaseHelper → fixora.db
 ```
 
-## Base v2
+## Base v7
 
-Utiliser le fichier `fixora.db`, version 2, avec `SQLiteOpenHelper`. Activer les clés étrangères dans `onConfigure` avec `db.setForeignKeyConstraintsEnabled(true)`. Dans les modèles Java, les identifiants restent des `String` et `createdAt` reste un `Date`. Stocker `createdAt` en millisecondes Unix et faire la conversion dans le repository. Générer un UUID texte pour chaque nouvel utilisateur, signalement et commentaire.
+Utiliser le fichier `fixora.db`, version 7, avec `SQLiteOpenHelper`. Activer les clés étrangères dans `onConfigure` avec `db.setForeignKeyConstraintsEnabled(true)`. Dans les modèles Java, les identifiants restent des `String` et `createdAt` reste un `Date`. Stocker `createdAt` en millisecondes Unix et faire la conversion dans le repository. Générer un UUID texte pour chaque nouvel utilisateur, signalement et commentaire.
 
 ```sql
 CREATE TABLE users (
@@ -106,7 +106,7 @@ Les méthodes sont synchrones et les activités les exécutent en arrière-plan.
 | `void updateUserRole(String userId, String role)` | Réservée à l’admin. Accepte `student`, `teacher`, `technician` ou `admin`. Refuse de modifier le rôle de l’admin connecté, un compte non vérifié vers `technician` ou `admin`, et la rétrogradation du dernier administrateur. |
 | `void deleteUser(String userId)` | Réservée à l’admin. Refuse la suppression de l’admin connecté, du dernier administrateur et de tout compte référencé par un signalement, un commentaire, un vote ou une affectation. Un compte sans historique est supprimé définitivement. |
 
-Normaliser l’e-mail avec `trim()` et `toLowerCase(Locale.ROOT)` et valider le domaine institutionnel. À l’inscription, le nom complet comporte au moins 10 caractères et un espace, le numéro d’inscription exactement 8 chiffres et le mot de passe au moins 6 caractères, comme dans le formulaire. Conserver les caractères tels quels dans le mot de passe. Enregistrer un sel aléatoire unique de 16 octets et un résultat PBKDF2-HMAC-SHA256 de 32 octets avec 600 000 itérations, encodés en Base64 dans les deux champs prévus. Conserver dans `SharedPreferences` l’identifiant de la session pour la rouvrir après un redémarrage et relire le rôle et la vérification dans SQLite.
+Normaliser l’e-mail avec `trim()` et `toLowerCase(Locale.ROOT)` et valider le domaine institutionnel. À l’inscription, le nom complet comporte au moins 10 caractères et un espace, le numéro d’inscription exactement 8 chiffres et le mot de passe au moins 6 caractères, comme dans le formulaire. Conserver les caractères tels quels dans le mot de passe. Enregistrer un sel aléatoire unique de 16 octets et un résultat PBKDF2-HMAC-SHA256 de 32 octets avec 150 000 itérations versionnées, encodé en Base64. Les anciens hachages à 600 000 itérations restent acceptés et sont convertis automatiquement après une connexion réussie. Conserver dans `SharedPreferences` l’identifiant de la session pour la rouvrir après un redémarrage et relire le rôle et la vérification dans SQLite.
 
 ### ReportRepository implémente ReportData
 
@@ -121,21 +121,23 @@ Normaliser l’e-mail avec `trim()` et `toLowerCase(Locale.ROOT)` et valider le 
 | `Report getReport(String reportId)` | Détail du signalement par identifiant ou `null` s’il a disparu. |
 | `List<Comment> getComments(String reportId)` | Commentaires du signalement, du plus ancien au plus récent. |
 | `void createReport(Report report)` | Réservée à un étudiant ou enseignant vérifié. Génère l’identifiant, la date de création et les valeurs initiales. |
-| `void addComment(String reportId, String uid, String name, String text)` | Ajoute au signalement un commentaire non vide au nom du profil connecté. |
-| `void vote(String reportId, String uid, String role, int value)` | Réservée aux étudiants et enseignants. Enregistre une seule voix `-1` ou `1` par utilisateur et signalement. |
-| `void assignTechnician(String reportId, String technicianId)` | L’admin affecte un signalement soumis à un profil `technician`, ce qui passe le statut à `IN_PROGRESS`. |
+| `void addComment(String reportId, String uid, String name, String text)` | Ajoute au signalement un commentaire non vide au nom du profil connecté. Autorisé aux étudiants, enseignants et administrateurs. Le rôle technicien est refusé. |
+| `void deleteComment(String commentId)` | Réservée à l’admin. Supprime définitivement le commentaire sélectionné, par exemple pour modération d’un contenu inapproprié. |
+| `void deleteReport(String reportId)` | Autorise l’admin et l’auteur du signalement. Supprime définitivement le signalement et, par cascade SQLite, ses commentaires et ses votes. |
+| `void vote(String reportId, String uid, String role, int value)` | Réservée aux étudiants et enseignants, à l’exception de l’auteur du signalement. `1` ajoute un vote positif une seule fois et `0` retire ce vote. La flèche négative reste désactivée tant que l’utilisateur n’a pas voté, puis elle lui permet de retirer sa voix. Chaque utilisateur peut ainsi ajouter, retirer et réajouter son vote autant de fois qu’il le souhaite. |
+| `void assignTechnician(String reportId, String technicianId)` | L’admin affecte un signalement `PENDING_VALIDATION` ou `SUBMITTED_TO_ADMIN` à un profil `technician`, ce qui passe immédiatement le statut à `IN_PROGRESS` et crée l’intervention visible par le technicien. |
 | `void rejectReport(String reportId)` | L’admin passe un signalement soumis à `REJECTED`. |
 | `void technicianFinished(String reportId)` | Le technicien affecté passe son intervention `IN_PROGRESS` à `TO_CONFIRM`. |
 | `void confirmResolution(String reportId)` | L’admin confirme après contrôle réel un signalement `TO_CONFIRM`, qui passe à `RESOLVED`. |
 | `void reopenResolution(String reportId)` | L’admin renvoie au technicien un signalement `TO_CONFIRM` dont le problème persiste. Le statut repasse à `IN_PROGRESS`. |
 
-Au dépôt par un étudiant, le signalement commence en `PENDING_VALIDATION` avec un vote positif de l’auteur. Le troisième vote positif le fait passer à `SUBMITTED_TO_ADMIN`. Au dépôt par un enseignant, le signalement commence en `SUBMITTED_TO_ADMIN` avec zéro vote. Effectuer dans une transaction la création d’un rapport avec son éventuel premier vote, ainsi que l’enregistrement d’un vote avec ses compteurs et sa transition de statut. Le repository vérifie les autorisations à partir du profil de session et de l’état enregistré. Il renseigne le nom, le rôle et l’identifiant d’auteur à partir de ce profil. La photo du constat est facultative.
+Au dépôt par un étudiant, le signalement commence en `PENDING_VALIDATION` avec un vote positif initial. Deux votes positifs d’autres utilisateurs le font passer à `SUBMITTED_TO_ADMIN` lorsque le total atteint trois. Au dépôt par un enseignant, le signalement commence directement en `SUBMITTED_TO_ADMIN` avec le même vote positif initial. L’auteur ne peut pas ajouter ou modifier un vote supplémentaire sur son propre signalement. Effectuer dans une transaction la création du signalement, son vote initial et les compteurs recalculés depuis la table `votes`. Le repository vérifie les autorisations à partir du profil de session et de l’état enregistré. Il renseigne le nom, le rôle et l’identifiant d’auteur à partir de ce profil. La photo du constat est facultative.
 
 Les statuts `PENDING_VALIDATION`, `SUBMITTED_TO_ADMIN`, `IN_PROGRESS`, `TO_CONFIRM`, `RESOLVED` et `REJECTED` sont affichés à tous les utilisateurs connectés dans le fil et le détail. L’administrateur contrôle physiquement l’intervention après le passage du technicien avant de la clôturer ou de la renvoyer.
 
 ## Migration v1 vers v2
 
-La mise à jour conserve les comptes existants. `onUpgrade` ajoute la colonne `verificationStatus` avec la valeur par défaut `PENDING`, puis convertit les utilisateurs dont `verified = 1` en `VERIFIED`. Aucun utilisateur, signalement ou commentaire n’est supprimé. Le test instrumenté ouvre une base v1 minimale, lance la migration et vérifie la conservation du profil.
+La mise à jour conserve les comptes existants. `onUpgrade` ajoute la colonne `verificationStatus` avec la valeur par défaut `PENDING`, puis convertit les utilisateurs dont `verified = 1` en `VERIFIED`. La migration v7 garantit un vote initial positif de l’auteur pour chaque signalement et recalcule les compteurs. Les comptes, signalements et commentaires sont conservés.
 
 ## État du raccordement dans Android Studio
 
@@ -146,8 +148,9 @@ La mise à jour conserve les comptes existants. `onUpgrade` ajoute la colonne `v
 5. La base `fixora.db` contient les tables `users`, `reports`, `comments` et `votes`. Elle est créée localement au premier accès et persistée entre deux lancements.
 6. `SettingsActivity` gère le thème sombre persistant, les langues français, anglais et arabe, ainsi que la modification du nom et de l’e-mail.
 7. `UserProfileActivity` affiche un profil public limité au nom, au rôle et au badge de vérification. Un étudiant ou enseignant montre ses publications, un technicien montre uniquement ses interventions `RESOLVED`, et un administrateur n’a pas de profil public.
-8. `AdminActivity` sépare la gestion des comptes de l’annuaire des techniciens et du catalogue complet des signalements. Chaque carte de signalement affiche son identifiant et le technicien éventuellement affecté.
-9. Les tests `SqliteRepositoryIntegrationTest` et `LoginRoleNavigationTest` vérifient le parcours métier, les rôles, les suppressions protégées, les profils, la migration et les redirections des quatre rôles sur un émulateur.
+8. `AdminActivity` sépare la gestion des comptes de l’annuaire des techniciens et du catalogue complet des signalements. Chaque carte de signalement affiche son identifiant et le technicien éventuellement affecté. Un signalement sans technicien peut être affecté directement. L’admin peut aussi supprimer un signalement.
+9. Dans le détail d’un signalement, chaque commentaire affiche uniquement le nom de son auteur. L’admin dispose d’un bouton de suppression par commentaire. Le formulaire d’écriture est masqué aux techniciens.
+10. Les tests `SqliteRepositoryIntegrationTest` et `LoginRoleNavigationTest` vérifient le parcours métier, les rôles, les suppressions protégées, les profils, la migration et les redirections des quatre rôles sur un émulateur.
 
 ### Comptes locaux de démonstration
 
@@ -176,9 +179,10 @@ SQLite conserve les données sur chaque appareil. Les données qui étaient héb
 | Vérifier un compte réel puis choisir son rôle | Le badge devient visible, la liste de rôles permet de choisir étudiant, enseignant, technicien ou admin, puis le rôle est actualisé après confirmation. |
 | Supprimer un faux compte | Un compte sans historique disparaît. Un compte lié à un signalement, commentaire, vote ou affectation est conservé avec un message explicite. |
 | Rejeter un faux compte | Le badge « non réel » apparaît aux utilisateurs et la publication reste refusée. |
-| Ouvrir le détail et ajouter un commentaire | Titre, description, lieu, date, photo, statut et commentaire visibles. |
-| Publier comme étudiant et faire voter deux autres comptes | Un vote au dépôt, refus du doublon, progression vers la file admin au troisième vote positif. |
-| Ouvrir le panneau techniciens de l’admin puis affecter un technicien | Tous les techniciens et tous les signalements sont affichés avec leurs identifiants. « En cours » apparaît dans le fil et l’intervention est visible dans l’espace du technicien choisi. |
+| Ouvrir le détail et ajouter un commentaire | Titre, description, lieu, date, photo, statut et commentaire visibles. Le commentaire affiche le nom de son auteur. Le technicien consulte les commentaires sans pouvoir en ajouter. |
+| Se connecter comme admin puis supprimer un commentaire et un signalement | Chaque suppression demande confirmation. Le commentaire disparaît immédiatement. Le signalement supprimé disparaît du fil et entraîne la suppression de ses commentaires et votes. |
+| Publier comme étudiant et faire voter deux autres comptes | Le signalement démarre à un vote initial. L’auteur ne peut pas ajouter un autre vote et la progression vers la file admin intervient lorsque deux votes extérieurs portent le total à trois. |
+| Ouvrir le panneau techniciens de l’admin puis affecter un technicien | Tous les techniciens et tous les signalements sont affichés avec leurs identifiants. Un signalement en validation ou soumis à l’admin est affectable. « En cours » apparaît dans le fil et l’intervention est visible dans l’espace du technicien choisi. |
 | Marquer l’intervention terminée comme technicien, puis confirmer comme admin | Statut « À confirmer » visible par tous, puis « Résolu » après contrôle. Tester aussi le retour en « En cours » lorsque le problème persiste, puis vérifier que le profil public du technicien affiche seulement l’intervention résolue. |
 | Rejeter un autre signalement soumis | Le signalement sort de la file admin et affiche « Rejeté » dans son détail. |
 | Fermer et relancer l’application, puis répéter en mode avion | Session restaurée, signalements, commentaires et statuts toujours présents. La connexion et les opérations locales restent accessibles hors ligne. |

@@ -33,7 +33,7 @@
     <string name="ui_report_sending">Enregistrement du signalement…</string>
     <string name="ui_report_saved">Signalement enregistré.</string>
     <string name="ui_report_not_allowed">Seuls les étudiants et les enseignants peuvent publier un signalement.</string>
-    <string name="ui_profile_not_verified">Votre profil doit être vérifié par l’administration avant de publier.</string>
+    <string name="ui_profile_not_verified">Votre compte doit être vérifié par un administrateur.</string>
     <string name="ui_report_not_found">Ce signalement est introuvable.</string>
     <string name="ui_report_location">Lieu : %1$s</string>
     <string name="ui_report_observed_at">Constaté le : %1$s</string>

@@ -30,7 +30,7 @@
     <string name="ui_report_sending">Saving report…</string>
     <string name="ui_report_saved">Report saved.</string>
     <string name="ui_report_not_allowed">Only students and teachers can publish reports.</string>
-    <string name="ui_profile_not_verified">An administrator must verify your profile before you can publish.</string>
+    <string name="ui_profile_not_verified">You must be verified by an administrator.</string>
     <string name="ui_report_not_found">This report could not be found.</string>
     <string name="ui_report_location">Location: %1$s</string>
     <string name="ui_report_observed_at">Noticed on: %1$s</string>

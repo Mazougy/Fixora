@@ -6,6 +6,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.os.SystemClock;
 import android.view.View;
+import android.view.accessibility.AccessibilityEvent;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Spinner;
@@ -14,7 +15,10 @@ import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
 
 import com.adamOmar.fixora.database.DatabaseHelper;
+import com.adamOmar.fixora.models.User;
+import com.adamOmar.fixora.repositories.AuthData;
 import com.adamOmar.fixora.utils.AppSettings;
+import com.adamOmar.fixora.utils.Constants;
 import com.adamOmar.fixora.utils.SessionManager;
 
 import org.junit.After;
@@ -65,6 +69,44 @@ public class LoginRoleNavigationTest {
         loginAndExpect("enseignant" + INSTITUTIONAL_DOMAIN, "Teacher123!", MainActivity.class);
         loginAndExpect("technicien1" + INSTITUTIONAL_DOMAIN, "Tech123!", TechnicianActivity.class);
         loginAndExpect("etudiant" + INSTITUTIONAL_DOMAIN, "Student123!", MainActivity.class);
+    }
+
+    @Test
+    public void createReportShowsVerificationToastUntilAdminApproves() throws Exception {
+        updateAppSettings(AppSettings.LANGUAGE_ENGLISH, false);
+        AuthData auth = application.getAuthRepository();
+        String email = "pending.student" + INSTITUTIONAL_DOMAIN;
+        auth.register("Pending Student", email, "Student123!", "12340987", Constants.ROLE_STUDENT);
+        User student = auth.login(email, "Student123!");
+        assertNotNull(student);
+
+        MainActivity feed = (MainActivity) instrumentation.startActivitySync(
+                new Intent(context, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        Instrumentation.ActivityMonitor formMonitor = instrumentation.addMonitor(
+                CreateReportActivity.class.getName(), null, false);
+        Activity form = null;
+        try {
+            Button create = feed.findViewById(R.id.btnCreateReport);
+            await("Create button on the feed", () -> onMain(() ->
+                    feed.hasWindowFocus() && create.isShown() && create.isEnabled()));
+            String expectedToast = feed.getString(R.string.ui_profile_not_verified);
+            instrumentation.getUiAutomation().executeAndWaitForEvent(
+                    () -> runOnMain(create::performClick),
+                    event -> event.getEventType() == AccessibilityEvent.TYPE_NOTIFICATION_STATE_CHANGED
+                            && event.getText().stream().anyMatch(expectedToast::contentEquals),
+                    TIMEOUT_MS).recycle();
+            assertEquals(0, formMonitor.getHits());
+
+            auth.login("admin" + INSTITUTIONAL_DOMAIN, "Admin123!");
+            auth.verifyUser(student.id);
+            auth.login(email, "Student123!");
+            runOnMain(create::performClick);
+            form = instrumentation.waitForMonitorWithTimeout(formMonitor, TIMEOUT_MS);
+            assertNotNull("Create form should open after approval", form);
+        } finally {
+            instrumentation.removeMonitor(formMonitor);
+            finishAndLogOut(form != null ? form : feed);
+        }
     }
 
     @Test

@@ -56,7 +56,7 @@ public class MainActivity extends DataActivity {
         recyclerReports.setAdapter(adapter);
 
         btnCreateReport.setVisibility(View.GONE);
-        btnCreateReport.setOnClickListener(view -> startActivity(new Intent(this, CreateReportActivity.class)));
+        btnCreateReport.setOnClickListener(view -> openCreateReport());
         btnAdmin.setOnClickListener(view -> startActivity(new Intent(this, AdminActivity.class)));
         btnTechnician.setOnClickListener(view -> startActivity(new Intent(this, TechnicianActivity.class)));
         btnProfileMenu.setOnClickListener(view -> showProfileMenu(btnProfileMenu));
@@ -83,13 +83,13 @@ public class MainActivity extends DataActivity {
         txtWelcome.setText(getString(R.string.ui_welcome, user.fullName));
         boolean isAdmin = Constants.ROLE_ADMIN.equals(user.role);
         boolean isTechnician = Constants.ROLE_TECHNICIAN.equals(user.role);
-        boolean canPublish = Constants.ROLE_STUDENT.equals(user.role) || Constants.ROLE_TEACHER.equals(user.role);
+        boolean studentOrTeacher = isStudentOrTeacher(user);
 
         btnAdmin.setVisibility(isAdmin ? View.VISIBLE : View.GONE);
         btnTechnician.setVisibility(isTechnician ? View.VISIBLE : View.GONE);
-        btnCreateReport.setVisibility(canPublish ? View.VISIBLE : View.GONE);
+        btnCreateReport.setVisibility(studentOrTeacher ? View.VISIBLE : View.GONE);
         adapter.setCurrentUserId(user.id);
-        adapter.setVotingEnabled(canPublish);
+        adapter.setVotingEnabled(studentOrTeacher);
 
         if (openRoleSpace) {
             openRoleSpace = false;
@@ -99,6 +99,27 @@ public class MainActivity extends DataActivity {
             }
         }
         loadReports();
+    }
+
+    private static boolean isStudentOrTeacher(User user) {
+        return Constants.ROLE_STUDENT.equals(user.role) || Constants.ROLE_TEACHER.equals(user.role);
+    }
+
+    private void openCreateReport() {
+        btnCreateReport.setEnabled(false);
+        runData(auth()::getCurrentUser, user -> {
+            btnCreateReport.setEnabled(true);
+            if (user == null || !isStudentOrTeacher(user)) {
+                showHome(user);
+            } else if (!user.verified) {
+                message(R.string.ui_profile_not_verified);
+            } else {
+                startActivity(new Intent(this, CreateReportActivity.class));
+            }
+        }, error -> {
+            btnCreateReport.setEnabled(true);
+            showError(error);
+        });
     }
 
     private void showProfileMenu(ImageButton anchor) {

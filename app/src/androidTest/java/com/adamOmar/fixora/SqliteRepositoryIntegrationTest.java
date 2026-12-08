@@ -56,6 +56,33 @@ public class SqliteRepositoryIntegrationTest {
     }
 
     @Test
+    public void publishingRequiresAdministratorVerification() {
+        String email = "pending.teacher" + INSTITUTIONAL_DOMAIN;
+        authRepository.register("Pending Teacher", email, "Teacher123!", "22334455", Constants.ROLE_TEACHER);
+        User teacher = authRepository.login(email, "Teacher123!");
+        assertNotNull(teacher);
+
+        Report report = new Report();
+        report.title = "Projector flickers";
+        report.description = "The image cuts out.";
+        report.location = "B12";
+        report.observedAt = "2026-12-08T10:00:00";
+        assertThrows(SecurityException.class, () -> reportRepository.createReport(report));
+
+        authRepository.login("admin" + INSTITUTIONAL_DOMAIN, "Admin123!");
+        authRepository.rejectUser(teacher.id);
+        authRepository.login(email, "Teacher123!");
+        assertThrows(SecurityException.class, () -> reportRepository.createReport(report));
+        assertTrue(reportRepository.getReports().isEmpty());
+
+        authRepository.login("admin" + INSTITUTIONAL_DOMAIN, "Admin123!");
+        authRepository.verifyUser(teacher.id);
+        authRepository.login(email, "Teacher123!");
+        reportRepository.createReport(report);
+        assertEquals(teacher.id, reportRepository.getReport(report.id).authorId);
+    }
+
+    @Test
     public void completeWorkflowPersistsAcrossDatabaseReopen() {
         assertNull(authRepository.login("admin" + INSTITUTIONAL_DOMAIN, "incorrect"));
 

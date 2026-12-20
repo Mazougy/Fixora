@@ -786,9 +786,10 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
             String currentStatus;
             String reportAuthorId;
+            String reportAuthorRole;
             try (Cursor reportCursor = db.query(
                     TABLE_REPORTS,
-                    new String[]{"status", "authorId"},
+                    new String[]{"status", "authorId", "authorRole"},
                     "id = ?",
                     new String[]{reportId},
                     null, null, null)) {
@@ -797,6 +798,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 }
                 currentStatus = reportCursor.getString(reportCursor.getColumnIndexOrThrow("status"));
                 reportAuthorId = reportCursor.getString(reportCursor.getColumnIndexOrThrow("authorId"));
+                reportAuthorRole = reportCursor.getString(reportCursor.getColumnIndexOrThrow("authorRole"));
             }
             if (voterId != null && voterId.equals(reportAuthorId)) {
                 throw UserFacingException.security(R.string.ui_vote_own_report_forbidden);
@@ -836,6 +838,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             if (value == 1 && Constants.PENDING_VALIDATION.equals(currentStatus) && positiveVotes >= 3) {
                 updates.put("status", Constants.SUBMITTED_TO_ADMIN);
             } else if (value == 0 && Constants.SUBMITTED_TO_ADMIN.equals(currentStatus)
+                    && Constants.ROLE_STUDENT.equals(reportAuthorRole)
                     && positiveVotes < 3) {
                 updates.put("status", Constants.PENDING_VALIDATION);
             }
